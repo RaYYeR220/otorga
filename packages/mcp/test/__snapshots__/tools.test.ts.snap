@@ -1,0 +1,64 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`otorga MCP > lists its tools 1`] = `
+[
+  {
+    "name": "otorga_quote_local",
+    "properties": [
+      "currency",
+      "amount",
+    ],
+    "required": [
+      "currency",
+      "amount",
+    ],
+  },
+  {
+    "name": "otorga_get_deal",
+    "properties": [
+      "account",
+    ],
+    "required": [
+      "account",
+    ],
+  },
+  {
+    "name": "otorga_due",
+    "properties": [
+      "account",
+      "now",
+    ],
+    "required": [
+      "account",
+    ],
+  },
+  {
+    "name": "otorga_fire",
+    "properties": [
+      "account",
+      "i",
+    ],
+    "required": [
+      "account",
+      "i",
+    ],
+  },
+  {
+    "name": "otorga_create_deal",
+    "properties": [
+      "title",
+      "provider",
+      "arbiter",
+      "client",
+      "milestones",
+      "fund",
+    ],
+    "required": [
+      "title",
+      "provider",
+      "arbiter",
+      "milestones",
+    ],
+  },
+]
+`;

@@ -403,4 +403,6 @@ impl CustomAccountInterface for OtorgaAccount {
 }
 
 #[cfg(test)]
+extern crate self as otorga_account;
+#[cfg(test)]
 mod test;

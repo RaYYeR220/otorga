@@ -12,7 +12,7 @@ use otorga_common::{DealTerms, Lineage, LocalValue, MilestoneTerms, Settlement};
 use soroban_sdk::testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke, StellarAssetContract};
 use soroban_sdk::{token, vec, Address, Bytes, Env, IntoVal, String, Symbol, Val, Vec};
 
-use crate::{OtorgaAccount, OtorgaAccountClient, Proof};
+use otorga_account::{OtorgaAccount, OtorgaAccountClient, Proof};
 
 pub mod reflector {
     soroban_sdk::contractimport!(file = "../fixtures/reflector_v7.wasm");

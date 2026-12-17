@@ -133,4 +133,6 @@ impl OtorgaReferee {
 }
 
 #[cfg(test)]
+extern crate self as otorga_referee;
+#[cfg(test)]
 mod test;

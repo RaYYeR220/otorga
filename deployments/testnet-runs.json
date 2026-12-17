@@ -1,0 +1,154 @@
+[
+  {
+    "network": "testnet",
+    "ranAt": "2026-12-17T21:00:10.060Z",
+    "factory": "CBKCIBTPOPNT5RMZKMQTDI62K625F6CPU53SG6ULLLFCWQY3255VVZIT",
+    "deal": {
+      "account": "CAPSVECVXT44OM3CYT7FKZSYHA7A63EUN6X4V66RG2TW5N3WDCZ22DTW",
+      "escrow": "CDH2QLNCEJVISZQ5KVVCHK556FYLO6USHQYKBPAJKVLCZDGLS5RJXSLO",
+      "referee": "CBJASVJBPKEOKLQKWDM7NBVJLDAM4BVSF5YSBFJOXBJ3WROB3VZLRKY6"
+    },
+    "parties": {
+      "client": "GALYIKLNID7EQFV2KGYRJUDYSISDZYO4SACONWFB4SFEV2TMX5K7P6KB",
+      "provider": "GATGH5QIUVQMHYA54UMW2UVDD5WWPF3DTAENX6TNKXSN4P2ECJBGXO4X",
+      "arbiter": "GDQ3XTB2HZ6ID2JAZ7ODBXPC3RWYLL363JPFGMARSLNNLVEL74L4FI7Q",
+      "keeper": "GDFPUGQMBXWFSGQISRTCAFA5UD4V653ZKVUN4RHMPJYI7BYSZKNMIDVH"
+    },
+    "steps": [
+      {
+        "step": "factory.create_deal (TW escrow + account + referee)",
+        "ok": true,
+        "hash": "e7fdda208453ba6e06681ed39f8cf1fa0681c733c1ca28911abd64db6f970ca2",
+        "link": "https://stellar.expert/explorer/testnet/tx/e7fdda208453ba6e06681ed39f8cf1fa0681c733c1ca28911abd64db6f970ca2",
+        "deal": {
+          "account": "CAPSVECVXT44OM3CYT7FKZSYHA7A63EUN6X4V66RG2TW5N3WDCZ22DTW",
+          "escrow": "CDH2QLNCEJVISZQ5KVVCHK556FYLO6USHQYKBPAJKVLCZDGLS5RJXSLO",
+          "referee": "CBJASVJBPKEOKLQKWDM7NBVJLDAM4BVSF5YSBFJOXBJ3WROB3VZLRKY6"
+        }
+      },
+      {
+        "step": "trustless-work.fund_escrow 3.5 USDC (client)",
+        "ok": true,
+        "hash": "8d3d461a5ad73c4edb4c5ade4b197ddde6b6ce4a9e6574d5bb37310e609181cf",
+        "link": "https://stellar.expert/explorer/testnet/tx/8d3d461a5ad73c4edb4c5ade4b197ddde6b6ce4a9e6574d5bb37310e609181cf"
+      },
+      {
+        "step": "account.submit(0) (provider)",
+        "ok": true,
+        "hash": "fe679b5f14de7d9bce46c435b6872e2215442e7d85a617a49159a2e7502b6c53",
+        "link": "https://stellar.expert/explorer/testnet/tx/fe679b5f14de7d9bce46c435b6872e2215442e7d85a617a49159a2e7502b6c53"
+      },
+      {
+        "step": "account.submit(2) (provider)",
+        "ok": true,
+        "hash": "79d2015bce99b31ef9b607cc35270e2fd87b518d7ca2fd50587a0378fd58b276",
+        "link": "https://stellar.expert/explorer/testnet/tx/79d2015bce99b31ef9b607cc35270e2fd87b518d7ca2fd50587a0378fd58b276"
+      },
+      {
+        "step": "keeper -> TW approve_milestone(0) inside the review window (refused)",
+        "ok": false,
+        "hash": "6929ab0018d75bb75867b8d81e0cc8066d326e38bb76e6512575f7dd7af01c78",
+        "link": "https://stellar.expert/explorer/testnet/tx/6929ab0018d75bb75867b8d81e0cc8066d326e38bb76e6512575f7dd7af01c78",
+        "expected": "refused",
+        "error": "account error #105 (WindowOpen), on-chain"
+      },
+      {
+        "step": "account.expire(1) before the deadline (refused in simulation)",
+        "ok": false,
+        "expected": "refused",
+        "error": "account error #108 (DeadlineNotReached)"
+      },
+      {
+        "step": "keeper -> TW approve_milestone(0) with Proof::Rule",
+        "ok": true,
+        "hash": "eb9d3a82197d0812b29cc6bd29879b50cc788da0b0abec8a4a1b93267c4562aa",
+        "link": "https://stellar.expert/explorer/testnet/tx/eb9d3a82197d0812b29cc6bd29879b50cc788da0b0abec8a4a1b93267c4562aa"
+      },
+      {
+        "step": "keeper -> TW release_milestone_funds(0) with Proof::Rule",
+        "ok": true,
+        "hash": "9d8953547d793a09bd219e67ee93154794bae3c180511f45744500ff8b87d987",
+        "link": "https://stellar.expert/explorer/testnet/tx/9d8953547d793a09bd219e67ee93154794bae3c180511f45744500ff8b87d987",
+        "providerReceived": "9970000"
+      },
+      {
+        "step": "account.fire(2) local value R$5.00 at the Reflector BRL rate",
+        "ok": true,
+        "hash": "e8e8a743f69a8a2c1d29205f8b5aa06ef6a58bae34affe4e147fd64238a4103c",
+        "link": "https://stellar.expert/explorer/testnet/tx/e8e8a743f69a8a2c1d29205f8b5aa06ef6a58bae34affe4e147fd64238a4103c",
+        "reflector": {
+          "price": "17480497437738",
+          "timestamp": 1797540900
+        },
+        "expectedToProvider": "8740248",
+        "providerReceived": "8740248",
+        "clientReceived": "6214752"
+      },
+      {
+        "step": "keeper -> TW dispute_milestone(1) with Proof::Rule after the deadline",
+        "ok": true,
+        "hash": "fba527e14ae3d8221dd09939006b78f96f96e2d4460334a227f350f28e4bc0cb",
+        "link": "https://stellar.expert/explorer/testnet/tx/fba527e14ae3d8221dd09939006b78f96f96e2d4460334a227f350f28e4bc0cb"
+      },
+      {
+        "step": "account.expire(1) -> referee resolves 100% to the client",
+        "ok": true,
+        "hash": "fc6ae5dcb6445bc4934da370251b8f66b33a354e180ed7ae017c3f922abef481",
+        "link": "https://stellar.expert/explorer/testnet/tx/fc6ae5dcb6445bc4934da370251b8f66b33a354e180ed7ae017c3f922abef481",
+        "clientReceived": "9970000"
+      }
+    ],
+    "milestones": [
+      {
+        "i": 0,
+        "status": "submitted",
+        "flags": {
+          "approved": true,
+          "disputed": false,
+          "released": true,
+          "resolved": false
+        },
+        "amount": "10000000",
+        "receiver": "GATGH5QIUVQMHYA54UMW2UVDD5WWPF3DTAENX6TNKXSN4P2ECJBGXO4X"
+      },
+      {
+        "i": 1,
+        "status": "resolved",
+        "flags": {
+          "approved": false,
+          "disputed": false,
+          "released": false,
+          "resolved": true
+        },
+        "amount": "10000000",
+        "receiver": "GATGH5QIUVQMHYA54UMW2UVDD5WWPF3DTAENX6TNKXSN4P2ECJBGXO4X"
+      },
+      {
+        "i": 2,
+        "status": "submitted",
+        "flags": {
+          "approved": true,
+          "disputed": false,
+          "released": true,
+          "resolved": false
+        },
+        "amount": "15000000",
+        "receiver": "CAPSVECVXT44OM3CYT7FKZSYHA7A63EUN6X4V66RG2TW5N3WDCZ22DTW"
+      }
+    ],
+    "balances": {
+      "before": {
+        "client": "1120757188",
+        "provider": "0",
+        "feeWallet": "10119045207"
+      },
+      "after": {
+        "client": "1101941940",
+        "provider": "18710248",
+        "feeWallet": "10119150207",
+        "escrow": "0",
+        "account": "0"
+      }
+    }
+  }
+]

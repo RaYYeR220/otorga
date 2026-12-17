@@ -43,6 +43,7 @@
 }
 .nav a {
   text-decoration: none;
+  white-space: nowrap;
 }
 .nav a:hover {
   color: var(--ink);

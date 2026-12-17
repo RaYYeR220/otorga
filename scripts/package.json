@@ -1,0 +1,12 @@
+{
+  "name": "otorga-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy:testnet": "node deploy.mjs testnet",
+    "e2e:testnet": "node e2e-testnet.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

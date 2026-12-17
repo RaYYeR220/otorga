@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts
+      - name: Check fixture hashes
+        run: |
+          cd fixtures
+          echo "5618791548edfc44074e4b79e5d1b29f5712ff98eead12d22fb4d7f04d4edbf2  tw_v1_multi_testnet.wasm" | sha256sum -c
+          echo "2ddb5ef1f8f029ea93313ed7a6886f763eda7287d8a08bacc0a427ab0aa1dc1f  tw_v1_multi_mainnet.wasm" | sha256sum -c
+          echo "25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439  reflector_v7.wasm" | sha256sum -c
+      - name: Build wasm
+        run: cargo build --release --target wasm32v1-none -p otorga-account -p otorga-referee -p otorga-factory
+      - name: Test
+        run: cargo test
+
+  packages:
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('pnpm-workspace.yaml') != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r test

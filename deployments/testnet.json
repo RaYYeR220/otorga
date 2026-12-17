@@ -1,0 +1,23 @@
+{
+  "network": "testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "explorer": "https://stellar.expert/explorer/testnet",
+  "deployedAt": "2026-12-17T20:54:41.340Z",
+  "deployer": "GCXQUYBRLQ6OAIIENVBJBHGVXTYOVWU6EZTYFQVXHVERAMLJZL7N3V2U",
+  "factory": "CBKCIBTPOPNT5RMZKMQTDI62K625F6CPU53SG6ULLLFCWQY3255VVZIT",
+  "wasm": {
+    "account": "bb4d08a953d653343a2e3662fc294d499788f9d3554ff0201d87994214020b02",
+    "referee": "889c55ba0c11979f967d2e9c7c585c34e0f7954b25b23fd4346b19f82fad5a75",
+    "factory": "b72ea6f84e568dff8fdb86fe1b59bb13dd331b17c0495f7a6d82b3697868e09d",
+    "trustlessWorkEscrow": "5618791548edfc44074e4b79e5d1b29f5712ff98eead12d22fb4d7f04d4edbf2"
+  },
+  "lineage": {
+    "Testnet": "GA6KH5VWPCHBOEF63X57SPX6T4H366YFFKKGCVDBTXT2N7JVL6PJCK7G"
+  },
+  "usdc": {
+    "contract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+  },
+  "reflectorFx": "CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W"
+}

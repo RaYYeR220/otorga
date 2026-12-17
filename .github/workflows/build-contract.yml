@@ -1,0 +1,59 @@
+name: build-contract
+
+# One SEP-55 verifiable contract build: stellar-cli builds the wasm with `source_repo` in its
+# contract meta, GitHub attests the build provenance, and the wasm is handed to the release job.
+# Mirrors stellar-expert/soroban-build-workflow, on stellar-cli 30 (soroban-sdk 30 requires it).
+on:
+  workflow_call:
+    inputs:
+      package:
+        type: string
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+  attestations: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain (contracts/rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Install stellar-cli 30.1.0
+        run: |
+          curl -sSL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz | sudo tar xz -C /usr/local/bin stellar
+          stellar --version
+          rustc --version
+      - name: Build ${{ inputs.package }}
+        run: |
+          stellar contract build --package ${{ inputs.package }} --locked --optimize \
+            --meta source_repo=github:${{ github.repository }} --out-dir out
+          NAME=$(echo "${{ inputs.package }}" | tr '-' '_')
+          VERSION=$(cargo metadata --format-version=1 --no-deps | jq -r '.packages[] | select(.name=="${{ inputs.package }}") | .version')
+          FILE="${NAME}_v${VERSION}.wasm"
+          mv "out/${NAME}.wasm" "out/${FILE}"
+          HASH=$(sha256sum "out/${FILE}" | cut -d' ' -f1)
+          echo "WASM_FILE=${FILE}" >> "$GITHUB_ENV"
+          echo "WASM_HASH=${HASH}" >> "$GITHUB_ENV"
+          echo "${FILE} ${HASH}"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: contracts/out/${{ env.WASM_FILE }}
+          subject-name: ${{ env.WASM_FILE }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.package }}
+          path: contracts/out/${{ env.WASM_FILE }}
+          if-no-files-found: error
+      - name: Tell stellar.expert about the build (SEP-55 contract validation)
+        continue-on-error: true
+        run: |
+          curl -sS -X POST "https://api.stellar.expert/explorer/public/contract-validation/match" \
+            -H "Content-Type: application/json" --max-time 15 \
+            -d "{\"repository\":\"${{ github.server_url }}/${{ github.repository }}\",\"commitHash\":\"${{ github.sha }}\",\"jobId\":\"${{ github.job }}\",\"runId\":\"${{ github.run_id }}\",\"contractHash\":\"${WASM_HASH}\",\"relativePath\":\"contracts\",\"packageName\":\"${{ inputs.package }}\"}"

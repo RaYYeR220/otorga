@@ -1,0 +1,55 @@
+name: release
+
+# On a v* tag: build every contract reproducibly (SEP-55), attest each wasm, and publish one
+# GitHub release with the wasm files and their SHA-256 sums. Deploy scripts install exactly these.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  id-token: write
+  contents: write
+  attestations: write
+
+jobs:
+  account:
+    uses: ./.github/workflows/build-contract.yml
+    with:
+      package: otorga-account
+  referee:
+    uses: ./.github/workflows/build-contract.yml
+    with:
+      package: otorga-referee
+  factory:
+    uses: ./.github/workflows/build-contract.yml
+    with:
+      package: otorga-factory
+
+  release:
+    needs: [account, referee, factory]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: wasm
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd wasm
+          sha256sum *.wasm > SHA256SUMS
+          cat SHA256SUMS
+          {
+            echo "Otorga contracts ${GITHUB_REF_NAME}, built by GitHub Actions with stellar-cli 30.1.0 (SEP-55)."
+            echo
+            echo "Each wasm carries \`source_repo=github:${GITHUB_REPOSITORY}\` in its contract meta and a build provenance attestation:"
+            echo "\`gh attestation verify <file> -R ${GITHUB_REPOSITORY}\`"
+            echo
+            echo '```'
+            cat SHA256SUMS
+            echo '```'
+          } > notes.md
+          gh release create "${GITHUB_REF_NAME}" *.wasm SHA256SUMS \
+            -R "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --notes-file notes.md

@@ -1,0 +1,12 @@
+{
+  "name": "tw-escrow-census",
+  "private": true,
+  "type": "module",
+  "description": "Read-only census of Trustless Work escrows on Stellar mainnet",
+  "scripts": {
+    "build": "node build_census.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^14.0.0"
+  }
+}

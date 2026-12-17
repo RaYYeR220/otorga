@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["otorga-account", "otorga-referee", "otorga-factory"]
+members = ["otorga-common", "otorga-account", "otorga-referee", "otorga-factory"]
 
 [workspace.package]
 version = "0.1.0"

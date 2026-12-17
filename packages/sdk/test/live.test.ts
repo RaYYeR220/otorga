@@ -22,8 +22,9 @@ describe.runIf(live)("testnet, live", () => {
     const client = new Otorga({ network: "testnet", signer: keypairSigner(secret("OTORGA_CLIENT_SECRET", "otorga-t-client")) });
     const provider = new Otorga({ network: "testnet", signer: keypairSigner(secret("OTORGA_PROVIDER_SECRET", "otorga-t-provider")) });
     const keeper = new Otorga({ network: "testnet", signer: keypairSigner(secret("OTORGA_KEEPER_SECRET", "otorga-t-keeper")) });
-    const steps: { step: string; hash: string; link: string }[] = [];
-    const note = (step: string, r: { hash: string; link: string }) => steps.push({ step, hash: r.hash, link: r.link });
+    const steps: { step: string; hash: string; link: string; expect?: { account: string; delta: string }[] }[] = [];
+    const note = (step: string, r: { hash: string; link: string }, expect?: { account: string; delta: string }[]) =>
+      steps.push({ step, hash: r.hash, link: r.link, ...(expect ? { expect } : {}) });
     const usdc = async (a: string) =>
       BigInt(scValToNative(await keeper.read(keeper.config.usdc.contract, "balance", [new Address(a).toScVal()])));
 
@@ -50,8 +51,12 @@ describe.runIf(live)("testnet, live", () => {
     const before = await usdc(provider.signer!.publicKey);
     const fired = await keeper.fireNative(deal, 0);
     note("keeper -> TW approve_milestone(0), Proof::Rule", fired.approve!);
-    note("keeper -> TW release_milestone_funds(0), Proof::Rule", fired.release);
-    expect((await usdc(provider.signer!.publicKey)) - before).toBe(amount - (amount * 30n) / 10_000n);
+    const net = amount - (amount * 30n) / 10_000n;
+    note("keeper -> TW release_milestone_funds(0), Proof::Rule", fired.release, [
+      { account: provider.signer!.publicKey, delta: String(net) },
+      { account: keeper.twFeeAddress!, delta: String(amount - net) },
+    ]);
+    expect((await usdc(provider.signer!.publicKey)) - before).toBe(net);
 
     const view = await keeper.getDeal(deal.account);
     expect(view.milestones[0].state.released).toBe(true);
@@ -60,7 +65,7 @@ describe.runIf(live)("testnet, live", () => {
 
     const file = new URL("../../../deployments/testnet-runs.json", import.meta.url);
     const all = JSON.parse(readFileSync(file, "utf8"));
-    (all.sdk ??= []).push({ ranAt: new Date().toISOString(), deal: { account: deal.account, referee: deal.referee, escrow: deal.escrow }, steps });
+    (all.sdk ??= []).push({ ranAt: new Date().toISOString(), factory: keeper.config.factory, deal: { account: deal.account, referee: deal.referee, escrow: deal.escrow }, steps });
     writeFileSync(file, JSON.stringify(all, null, 2) + "\n");
   });
 });

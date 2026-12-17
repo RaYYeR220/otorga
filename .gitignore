@@ -8,3 +8,6 @@ contracts/**/test_snapshots/
 
 # package builds
 dist/
+
+# downloaded release wasms
+scripts/.release/

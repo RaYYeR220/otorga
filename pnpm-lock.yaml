@@ -251,6 +251,9 @@ importers:
 
   scripts:
     dependencies:
+      '@otorga/sdk':
+        specifier: workspace:*
+        version: link:../packages/sdk
       '@stellar/stellar-sdk':
         specifier: 17.5.0
         version: 17.5.0(debug@4.4.3)

@@ -3,11 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy:testnet": "node deploy.mjs testnet",
+    "deploy:testnet": "node deploy.mjs testnet --release v0.1.0",
+    "deploy:mainnet": "node deploy-mainnet.mjs",
     "e2e:testnet": "node e2e-testnet.mjs",
-    "test": "node --check deploy.mjs && node --check e2e-testnet.mjs"
+    "runs:mainnet": "node mainnet-runs.mjs",
+    "verify": "node verify-onchain.mjs",
+    "numbers": "node render-numbers.mjs",
+    "test": "node --check deploy.mjs && node --check deploy-mainnet.mjs && node --check mainnet-runs.mjs && node --check e2e-testnet.mjs && node --check lib/release.mjs"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "17.5.0"
+    "@stellar/stellar-sdk": "17.5.0",
+    "@otorga/sdk": "workspace:*"
   }
 }

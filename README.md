@@ -10,7 +10,15 @@ Otorga is a Soroban account that sits in the roles of a [Trustless Work](https:/
 - **Deadline** — if a milestone is not delivered by its deadline, anyone may refund it to the client.
 - **Local value** — a milestone priced in BRL, ARS, MXN, TRY, CLP… is paid at the live [Reflector](https://reflector.network) rate, the rest goes back to the client, in one transaction.
 
-Work in progress. See `contracts/` for the Soroban contracts.
+Work in progress.
+
+| | |
+|---|---|
+| `contracts/` | Soroban contracts: `otorga-account` (custom account, the clauses), `otorga-referee` (dispute resolver), `otorga-factory` |
+| `packages/sdk` | `@otorga/sdk`, TypeScript client |
+| `packages/keeper` | `otorga-keeper`, fires due clauses and keeps escrows from expiring |
+| `packages/mcp` | `otorga-mcp`, MCP tools for agents |
+| `deployments/` | contract IDs and every live run with its transactions |
 
 ## License
 

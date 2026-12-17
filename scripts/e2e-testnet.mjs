@@ -269,8 +269,8 @@ const out = {
   balances: { before: bal0, after: bal1 },
 };
 const file = new URL("deployments/testnet-runs.json", root);
-let all = [];
+let all = {};
 try { all = JSON.parse(readFileSync(file, "utf8")); } catch { /* first run */ }
-all.push(JSON.parse(json(out)));
+(all.e2e ??= []).push(JSON.parse(json(out)));
 writeFileSync(file, JSON.stringify(all, null, 2) + "\n");
 log("wrote deployments/testnet-runs.json");

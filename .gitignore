@@ -5,3 +5,6 @@ contracts/**/test_snapshots/
 
 # secrets
 .env*
+
+# package builds
+dist/

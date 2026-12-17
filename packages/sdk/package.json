@@ -1,0 +1,27 @@
+{
+  "name": "@otorga/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for Otorga: Trustless Work escrows with review-window, deadline and local-value clauses on Stellar",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/RaYYeR220/otorga", "directory": "packages/sdk" },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "specs": "node scripts/gen-specs.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

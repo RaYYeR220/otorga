@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-12-17T21:52:24.206Z",
+  "census": {
+    "snapshot": {
+      "ledger": 66049966,
+      "at": "2026-12-17T20:59:21.000Z"
+    },
+    "escrows": 1441,
+    "fundedEver": 958,
+    "neverFunded": 483,
+    "moved": 929,
+    "stalled": {
+      "count": 29,
+      "usdc": 447.26
+    },
+    "stalledNonTest": {
+      "count": 22,
+      "usdc": 435,
+      "daysSinceLastActivity": {
+        "median": 161.5,
+        "max": 461.1,
+        "min": 121
+      },
+      "waitingOver90Days": 22,
+      "deliveredButUnpaid": 4,
+      "approvedButUnreleased": 3,
+      "untouchedSinceInit": 18,
+      "openDisputes": 0,
+      "balanceEntryArchived": 21,
+      "sameApproverAndProvider": 10
+    },
+    "bigQueryBytesBilled": 442190790656
+  },
+  "live": {
+    "testnet": {
+      "runs": {
+        "e2e": 2,
+        "sdk": 2,
+        "keeper": 2,
+        "rehearsal": 1
+      },
+      "transactions": 48,
+      "nativeReleases": 6,
+      "deadlineRefunds": 3,
+      "localSettlements": 3,
+      "refusalsRecorded": 5
+    },
+    "mainnet": null
+  },
+  "tests": {
+    "counted": "test cases in source: #[test] in contracts, it() in packages (live tests included)",
+    "contracts": {
+      "account": 36,
+      "referee": 8,
+      "factory": 7
+    },
+    "packages": {
+      "sdk": 18,
+      "keeper": 9,
+      "mcp": 3
+    },
+    "total": 81
+  }
+}

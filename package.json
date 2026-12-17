@@ -6,7 +6,9 @@
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "keeper": "otorga-keeper"
+    "keeper": "otorga-keeper",
+    "verify": "node scripts/verify-onchain.mjs",
+    "numbers": "node scripts/render-numbers.mjs"
   },
   "devDependencies": {
     "@otorga/keeper": "workspace:*",

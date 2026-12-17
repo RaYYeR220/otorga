@@ -1,0 +1,21 @@
+[package]
+name = "otorga-account"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Otorga clause account: a Soroban custom account that holds Trustless Work escrow roles and acts by clauses"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+otorga-common = { path = "../otorga-common" }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+otorga-common = { path = "../otorga-common", features = ["testutils"] }
+otorga-referee = { path = "../otorga-referee" }

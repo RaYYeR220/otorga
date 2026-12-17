@@ -1,0 +1,27 @@
+.addr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.addr a,
+.addr span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.copy {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  min-width: 24px;
+  min-height: 24px;
+}
+.copy:hover {
+  color: var(--ink);
+  background: var(--ground-2);
+}

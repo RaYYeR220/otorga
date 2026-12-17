@@ -1,0 +1,53 @@
+name: keeper
+
+# Fires due Otorga clauses and keeps deals from expiring. Anyone can run the same keeper:
+#   OTORGA_KEEPER_SECRET=S… npx otorga-keeper --network testnet --once
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+jobs:
+  testnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "@otorga/keeper..." build
+      - name: keeper pass (testnet)
+        env:
+          OTORGA_KEEPER_SECRET: ${{ secrets.TESTNET_KEEPER_SECRET }}
+        run: node packages/keeper/dist/cli.js --network testnet --once
+
+  mainnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_KEY: ${{ secrets.MAINNET_KEEPER_SECRET != '' }}
+    steps:
+      - if: env.HAS_KEY == 'true'
+        uses: actions/checkout@v4
+      - if: env.HAS_KEY == 'true'
+        uses: pnpm/action-setup@v4
+      - if: env.HAS_KEY == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: env.HAS_KEY == 'true'
+        run: pnpm install --frozen-lockfile && pnpm --filter "@otorga/keeper..." build
+      - if: env.HAS_KEY == 'true'
+        name: keeper pass (mainnet)
+        env:
+          OTORGA_KEEPER_SECRET: ${{ secrets.MAINNET_KEEPER_SECRET }}
+        run: node packages/keeper/dist/cli.js --network mainnet --once

@@ -189,5 +189,94 @@
         }
       ]
     }
+  ],
+  "keeper": [
+    {
+      "ranAt": "2026-12-17T21:18:41.385Z",
+      "command": "otorga-keeper --network testnet --once",
+      "lines": [
+        {
+          "ts": "2026-12-17T21:18:41.385Z",
+          "network": "testnet",
+          "action": "extend",
+          "labels": [
+            "code.trustless-work"
+          ],
+          "ok": true,
+          "hashes": [
+            "2393fb6c1aa8d14c922367ba65838660fe62442cd114f0281cf5e1937567d9d0"
+          ],
+          "links": [
+            "https://stellar.expert/explorer/testnet/tx/2393fb6c1aa8d14c922367ba65838660fe62442cd114f0281cf5e1937567d9d0"
+          ]
+        },
+        {
+          "ts": "2026-12-17T21:18:42.633Z",
+          "network": "testnet",
+          "action": "closed",
+          "account": "CAPSVECVXT44OM3CYT7FKZSYHA7A63EUN6X4V66RG2TW5N3WDCZ22DTW",
+          "ok": true
+        },
+        {
+          "ts": "2026-12-17T21:18:45.435Z",
+          "network": "testnet",
+          "action": "extend",
+          "account": "CBH4HA6M2HWFA6VBXTV3QVIYK773JKDCBUUNZY7RWLSQXKMO3RKLI2NJ",
+          "labels": [
+            "escrow.instance",
+            "escrow.data"
+          ],
+          "ok": true,
+          "hashes": [
+            "11b282c30d2b647ce60ca405977ffa30e7d9a9dc7e8630b6f15b030e22b8f6aa"
+          ],
+          "links": [
+            "https://stellar.expert/explorer/testnet/tx/11b282c30d2b647ce60ca405977ffa30e7d9a9dc7e8630b6f15b030e22b8f6aa"
+          ]
+        },
+        {
+          "ts": "2026-12-17T21:18:50.724Z",
+          "network": "testnet",
+          "action": "extend",
+          "account": "CALXZ4Q5LV52D4RM6W7SZWSZEAVQ3754PKWTJRRODYBRWJ3YRFNBMHIJ",
+          "labels": [
+            "escrow.instance",
+            "escrow.data",
+            "escrow.balance"
+          ],
+          "ok": true,
+          "hashes": [
+            "fe660dd40c2b9b446b07d59db68a932e3e6a3ac022acd994d79d3f8bfdc16a10"
+          ],
+          "links": [
+            "https://stellar.expert/explorer/testnet/tx/fe660dd40c2b9b446b07d59db68a932e3e6a3ac022acd994d79d3f8bfdc16a10"
+          ]
+        },
+        {
+          "ts": "2026-12-17T21:19:01.010Z",
+          "network": "testnet",
+          "action": "release",
+          "account": "CALXZ4Q5LV52D4RM6W7SZWSZEAVQ3754PKWTJRRODYBRWJ3YRFNBMHIJ",
+          "i": 0,
+          "path": "native",
+          "ok": true,
+          "hashes": [
+            "ba54b7f15d7b9d05340805c6ea2e228af1f9385a84197a755a81572095b3f4c9",
+            "0841302a12cbedab71290e00855bc11711ad92100d6b1041b58e8c3887fb29ee"
+          ],
+          "links": [
+            "https://stellar.expert/explorer/testnet/tx/ba54b7f15d7b9d05340805c6ea2e228af1f9385a84197a755a81572095b3f4c9",
+            "https://stellar.expert/explorer/testnet/tx/0841302a12cbedab71290e00855bc11711ad92100d6b1041b58e8c3887fb29ee"
+          ]
+        },
+        {
+          "ts": "2026-12-17T21:19:02.042Z",
+          "network": "testnet",
+          "action": "closed",
+          "account": "CBZCKURMBBL4INYYE7KYSGYGA6SV24BUWG5TVSD72OGRQXIYIA7EFHIV",
+          "ok": true
+        }
+      ]
+    }
   ]
 }

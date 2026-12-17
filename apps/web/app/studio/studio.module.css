@@ -1,0 +1,153 @@
+.head {
+  padding: clamp(40px, 7vw, 88px) 0 28px;
+  display: grid;
+  gap: 14px;
+}
+.title {
+  font-size: clamp(36px, 5vw, 56px);
+}
+.off {
+  padding: 18px 20px;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius-l);
+  color: var(--ink-2);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 48px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-l);
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+}
+.card h2 {
+  font-size: 20px;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.stack {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 14.5px;
+}
+.row > span:first-child {
+  color: var(--ink-3);
+}
+.link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  justify-self: start;
+}
+.hint {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.err {
+  color: var(--bad);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  min-width: 0;
+}
+.field > span:first-child {
+  color: var(--ink-2);
+}
+.field small {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+.milestones {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.milestones legend {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+.ms {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-m);
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+.msRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+.created {
+  display: grid;
+  gap: 10px;
+}
+.share {
+  display: flex;
+  gap: 8px;
+}
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+.log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hairline);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .share {
+    flex-direction: column;
+  }
+}

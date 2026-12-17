@@ -48,6 +48,7 @@ const runs = [];
 const tx = (h) => `${dep.explorer}/tx/${h}`;
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
+const net = (amount) => amount - (amount * 30n) / 10_000n; // after the 0.3% Trustless Work fee
 const json = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x));
 const record = (step, r, extra = {}) => {
   runs.push({ step, ok: r.ok, hash: r.hash ?? null, link: r.hash ? tx(r.hash) : null, ...extra });
@@ -231,6 +232,10 @@ record("keeper -> TW approve_milestone(0) with Proof::Rule", await native(deal.a
 record("keeper -> TW release_milestone_funds(0) with Proof::Rule", await native(deal.account, deal.escrow, "release_milestone_funds",
   [new Address(deal.account).toScVal(), new Address(FEE_WALLET).toScVal(), u32(0)]), {
   providerReceived: String((await usdc(provider.publicKey())) - before0),
+  expect: [
+    { account: provider.publicKey(), delta: String(net(terms.milestones[0].amount)) },
+    { account: FEE_WALLET, delta: String(terms.milestones[0].amount - net(terms.milestones[0].amount)) },
+  ],
 });
 
 // 6. local value: fire() settles at the live Reflector rate
@@ -243,6 +248,10 @@ record("account.fire(2) local value R$5.00 at the Reflector BRL rate", fired, {
   expectedToProvider: String((BRL_AMOUNT * BigInt(price.price)) / 10n ** 14n),
   providerReceived: String((await usdc(provider.publicKey())) - pb),
   clientReceived: String((await usdc(client.publicKey())) - cb),
+  expect: [
+    { account: provider.publicKey(), delta: String((BRL_AMOUNT * BigInt(price.price)) / 10n ** 14n) },
+    { account: client.publicKey(), delta: String(net(terms.milestones[2].amount) - (BRL_AMOUNT * BigInt(price.price)) / 10n ** 14n) },
+  ],
 });
 
 // 7. deadline: keeper opens the dispute on Trustless Work, expire() refunds through the referee
@@ -252,6 +261,7 @@ record("keeper -> TW dispute_milestone(1) with Proof::Rule after the deadline",
 const cr = await usdc(client.publicKey());
 record("account.expire(1) -> referee resolves 100% to the client", await invoke(keeper, deal.account, "expire", [u32(1)]), {
   clientReceived: String((await usdc(client.publicKey())) - cr),
+  expect: [{ account: client.publicKey(), delta: String(net(terms.milestones[1].amount)) }],
 });
 
 const escrowView = await read(deal.escrow, "get_escrow");

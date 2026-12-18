@@ -1,0 +1,28 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/sync-data.mjs && next dev",
+    "build": "node scripts/sync-data.mjs && next build",
+    "start": "next start",
+    "typecheck": "node scripts/sync-data.mjs && tsc --noEmit",
+    "demo-keys": "node scripts/demo-keys.mjs"
+  },
+  "dependencies": {
+    "@cavos/kit": "0.7.1",
+    "@otorga/sdk": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0",
+    "buffer": "6.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}

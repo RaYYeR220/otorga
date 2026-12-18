@@ -1,0 +1,85 @@
+.hero {
+  padding: clamp(56px, 10vw, 128px) 0 clamp(56px, 8vw, 104px);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 80px);
+  align-items: end;
+}
+.copy {
+  display: grid;
+  gap: 20px;
+}
+.title {
+  font-size: clamp(40px, 6.6vw, 80px);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  max-width: 13ch;
+}
+.lede {
+  font-size: clamp(17px, 1.6vw, 19px);
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.figure {
+  margin: 0;
+  display: grid;
+  gap: 22px;
+  padding: 24px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.node {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  white-space: nowrap;
+}
+.fire {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.silence {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--ink-3) 0 6px, transparent 6px 12px);
+  background-size: 24px 2px;
+  animation: drift 1.6s linear infinite;
+}
+@keyframes drift {
+  to {
+    background-position: 24px 0;
+  }
+}
+.proverb {
+  display: grid;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+.proverb span + span {
+  color: var(--ink-3);
+  font-size: 16px;
+}
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

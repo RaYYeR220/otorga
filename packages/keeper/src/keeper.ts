@@ -6,7 +6,7 @@ import { codeKeys, dealKeys, extend, readTtl, restore } from "./ttl.js";
 export interface LogLine {
   ts: string;
   network: string;
-  action: "release" | "expire" | "extend" | "restore" | "closed" | "unfunded" | "idle" | "error";
+  action: "release" | "expire" | "sweep" | "extend" | "restore" | "closed" | "unfunded" | "idle" | "error";
   account?: string;
   i?: number;
   path?: string;
@@ -106,7 +106,18 @@ export async function runCycle(opts: CycleOptions): Promise<LogLine[]> {
       continue;
     }
     if (!isPending(view)) {
-      emit({ action: "closed", account, ok: true });
+      // every milestone is closed: anything still in the escrow belongs to the client
+      if (view.escrowBalance > 0n) {
+        if (dryRun) emit({ action: "sweep", account, ok: true, dryRun });
+        else {
+          try {
+            const r = await otorga.sweep(account);
+            emit({ action: "sweep", account, ok: true, hashes: [r.hash] });
+          } catch (e) {
+            emit({ action: "sweep", account, ...fail(e) });
+          }
+        }
+      } else emit({ action: "closed", account, ok: true });
       continue;
     }
     if (isUnfunded(view)) {

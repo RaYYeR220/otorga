@@ -1,17 +1,28 @@
 {
   "name": "@otorga/keeper",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Permissionless keeper for Otorga deals: fires due clauses and keeps escrows from expiring",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/RaYYeR220/otorga", "directory": "packages/keeper" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RaYYeR220/otorga",
+    "directory": "packages/keeper"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
-  "bin": { "otorga-keeper": "./dist/cli.js" },
-  "files": ["dist"],
+  "bin": {
+    "otorga-keeper": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run"

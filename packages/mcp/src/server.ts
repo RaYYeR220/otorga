@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { type DealTermsInput, type MilestoneTerms, Otorga, OtorgaError } from "@otorga/sdk";
 import { z } from "zod";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 /** "12.5" → 125000000 (7 decimals). */
 export function toUnits(v: string): bigint {

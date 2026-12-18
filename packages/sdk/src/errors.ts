@@ -1,4 +1,4 @@
-/** Contract error codes of the Otorga account (100–122) and referee (200–203). */
+/** Contract error codes of the Otorga account (100–124), referee (200–206) and factory (300). */
 export const ERROR_NAMES: Record<number, string> = {
   100: "NotBound",
   101: "TermsMismatch",
@@ -23,10 +23,16 @@ export const ERROR_NAMES: Record<number, string> = {
   120: "StalePrice",
   121: "BadPrice",
   122: "BadTerms",
+  123: "NotTrustlessWork",
+  124: "NothingToClaim",
   200: "BadMilestone",
   201: "NotDisputed",
   202: "Closed",
   203: "BadSplit",
+  204: "DeadlineRefund",
+  205: "NotFinished",
+  206: "NothingToSweep",
+  300: "NotTrustlessWork",
 };
 
 export class OtorgaError extends Error {

@@ -95,6 +95,15 @@ describe("planning", () => {
 });
 
 describe("dry run", () => {
+  it("sweeps a closed deal that still holds funds", async () => {
+    const v = pastWindow();
+    for (const m of v.milestones) m.escrow.released = true;
+    v.escrowBalance = 5_000_000n;
+    const lines: LogLine[] = [];
+    await runCycle({ otorga: fakeOtorga(v, [], 2_000_000_000, 1_000_000), dryRun: true, log: (l) => lines.push(l) });
+    expect(lines).toEqual([expect.objectContaining({ action: "sweep", account: v.deal.account, dryRun: true })]);
+  });
+
   it("a deal past its window plans exactly one Release and nothing else", async () => {
     const v = pastWindow();
     const latest = 1_000_000;

@@ -1,17 +1,28 @@
 {
   "name": "@otorga/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Otorga: quote local value, read deals, list and fire due clauses, create deals",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/RaYYeR220/otorga", "directory": "packages/mcp" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RaYYeR220/otorga",
+    "directory": "packages/mcp"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
-  "bin": { "otorga-mcp": "./dist/cli.js" },
-  "files": ["dist"],
+  "bin": {
+    "otorga-mcp": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run"

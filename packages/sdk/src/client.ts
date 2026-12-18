@@ -230,14 +230,21 @@ export class Otorga {
     return { ...deal, ...r };
   }
 
-  /** `(account, referee)` the factory deploys for `creator` and `salt` (name them in an escrow's roles). */
-  async predict(creator: string, salt: Uint8Array): Promise<{ account: string; referee: string }> {
-    const v = await this.read(this.requireFactory(), "predict", this.specs.factory.funcArgsToScVals("predict", { creator, salt: Buffer.from(salt) }));
-    const [account, referee] = scValToNative(v) as [string, string];
+  /**
+   * `(account, referee)` the factory deploys for `creator`, `terms` and `salt`: name them in an
+   * escrow's roles. The addresses commit to the exact terms.
+   */
+  async predict(creator: string, terms: DealTermsInput, salt: Uint8Array): Promise<{ account: string; referee: string }> {
+    const args = this.specs.factory.funcArgsToScVals("predict", {
+      creator,
+      terms: termsToNative(this.fullTerms({ client: creator, ...terms })),
+      salt: Buffer.from(salt),
+    });
+    const [account, referee] = scValToNative(await this.read(this.requireFactory(), "predict", args)) as [string, string];
     return { account, referee };
   }
 
-  /** Bind an Otorga account + referee to an escrow created elsewhere whose roles name `predict(signer, salt)`. */
+  /** Bind an Otorga account + referee to an escrow created elsewhere whose roles name `predict(signer, terms, salt)`. */
   async attach(escrow: string, terms: DealTermsInput, salt: Uint8Array): Promise<Deal & TxResult> {
     const args = this.specs.factory.funcArgsToScVals("attach", {
       creator: this.requireSigner().publicKey,
@@ -273,12 +280,34 @@ export class Otorga {
     return { account, escrow: v[0], referee: v[1], lineage };
   }
 
-  /** Fund the escrow with `amount` (7 decimals) of its token. Anyone may fund. */
-  async fund(deal: DealRef, amount: bigint): Promise<TxResult> {
+  /**
+   * Fund the escrow with `amount` (7 decimals) of its token. Anyone may fund. Refuses to put in
+   * more than the milestones still need, unless `allowExcess` (any excess is returned by `sweep`).
+   */
+  async fund(deal: DealRef, amount: bigint, opts: { allowExcess?: boolean } = {}): Promise<TxResult> {
     const { escrow } = await this.resolve(deal);
     const expected = await this.read(escrow, "get_escrow");
+    if (!opts.allowExcess) {
+      const e = scValToNative(expected) as { milestones: { amount: bigint }[]; trustline: { address: string } };
+      const total = e.milestones.reduce((sum, m) => sum + BigInt(m.amount), 0n);
+      const held = BigInt(scValToNative(await this.read(e.trustline.address, "balance", [new Address(escrow).toScVal()])));
+      if (amount > total - held) {
+        throw new OtorgaError(`funding ${amount} would put more than the ${total - held} the milestones still need`);
+      }
+    }
     const signer = this.requireSigner().publicKey;
     return this.call(escrow, "fund_escrow", [new Address(signer).toScVal(), expected, nativeToScVal(amount, { type: "i128" })], "fund_escrow");
+  }
+
+  /** Anyone: once every milestone is closed, return what is left in the escrow to the client. */
+  async sweep(deal: DealRef): Promise<TxResult> {
+    const { referee } = await this.resolve(deal);
+    return this.call(referee, "sweep", [], "sweep");
+  }
+
+  /** Anyone: pay the client a local-value remainder the account holds after a failed transfer. */
+  claim(deal: DealRef): Promise<TxResult> {
+    return this.call(this.account(deal), "claim", [], "claim");
   }
 
   private account(deal: DealRef): string {

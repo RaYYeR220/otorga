@@ -3,9 +3,33 @@
 //! Both builds share the escrow layout; they differ in `release_milestone_funds`,
 //! `resolve_milestone_dispute` and `withdraw_remaining_funds`, where the testnet build takes the
 //! Trustless Work fee address as a parameter and the mainnet build has it hardcoded.
-use soroban_sdk::{contracttype, vec, Address, Env, Map, String, Vec};
+use soroban_sdk::{contracttype, vec, Address, BytesN, Env, Map, String, Vec};
 
 use crate::types::Lineage;
+
+/// sha256 of Trustless Work's installed V1 multi-release wasm, testnet build.
+pub const TESTNET_WASM: [u8; 32] = [
+    0x56, 0x18, 0x79, 0x15, 0x48, 0xed, 0xfc, 0x44, 0x07, 0x4e, 0x4b, 0x79, 0xe5, 0xd1, 0xb2, 0x9f, 0x57, 0x12, 0xff,
+    0x98, 0xee, 0xad, 0x12, 0xd2, 0x2f, 0xb4, 0xd7, 0xf0, 0x4d, 0x4e, 0xdb, 0xf2,
+];
+/// sha256 of Trustless Work's installed V1 multi-release wasm, mainnet build.
+pub const MAINNET_WASM: [u8; 32] = [
+    0x2d, 0xdb, 0x5e, 0xf1, 0xf8, 0xf0, 0x29, 0xea, 0x93, 0x31, 0x3e, 0xd7, 0xa6, 0x88, 0x6f, 0x76, 0x3e, 0xda, 0x72,
+    0x87, 0xd8, 0xa0, 0x8b, 0xac, 0xc0, 0xa4, 0x27, 0xab, 0x0a, 0xa1, 0xdc, 0x1f,
+];
+
+/// The only escrow code a lineage accepts: the ABI this adapter speaks.
+pub fn expected_wasm(env: &Env, lineage: &Lineage) -> BytesN<32> {
+    match lineage {
+        Lineage::Testnet(_) => BytesN::from_array(env, &TESTNET_WASM),
+        Lineage::Mainnet => BytesN::from_array(env, &MAINNET_WASM),
+    }
+}
+
+/// Is `escrow` an instance of exactly that Trustless Work wasm?
+pub fn is_trustless_work(env: &Env, escrow: &Address, lineage: &Lineage) -> bool {
+    matches!(escrow.executable(), Some(soroban_sdk::Executable::Wasm(h)) if h == expected_wasm(env, lineage))
+}
 
 pub mod testnet {
     soroban_sdk::contractimport!(file = "../fixtures/tw_v1_multi_testnet.wasm");
@@ -190,6 +214,18 @@ impl<'a> Tw<'a> {
             }
             Lineage::Mainnet => {
                 mainnet::Client::new(self.env, &self.escrow).resolve_milestone_dispute(resolver, &i, distributions)
+            }
+        }
+    }
+
+    /// `withdraw_remaining_funds`: what is left once every milestone is closed (resolver only).
+    pub fn withdraw_remaining(&self, resolver: &Address, distributions: &Map<Address, i128>) {
+        match &self.lineage {
+            Lineage::Testnet(fee) => {
+                testnet::Client::new(self.env, &self.escrow).withdraw_remaining_funds(resolver, fee, distributions)
+            }
+            Lineage::Mainnet => {
+                mainnet::Client::new(self.env, &self.escrow).withdraw_remaining_funds(resolver, distributions)
             }
         }
     }

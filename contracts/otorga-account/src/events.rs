@@ -41,3 +41,16 @@ pub struct Expired {
     pub i: u32,
     pub amount: i128,
 }
+
+/// A client share of a local-value settlement that could not be transferred; `claim()` pays it.
+#[contractevent(topics = ["otorga", "held"])]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Held {
+    pub amount: i128,
+}
+
+#[contractevent(topics = ["otorga", "claimed"])]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Claimed {
+    pub amount: i128,
+}

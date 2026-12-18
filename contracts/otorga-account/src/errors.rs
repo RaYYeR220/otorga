@@ -35,4 +35,7 @@ pub enum Error {
     StalePrice = 120,
     BadPrice = 121,
     BadTerms = 122,
+    /// The escrow is not an instance of Trustless Work's wasm for this lineage.
+    NotTrustlessWork = 123,
+    NothingToClaim = 124,
 }

@@ -14,3 +14,5 @@ pub const MAX_MILESTONES: u32 = 50;
 /// Ledgers to keep contract storage alive after each write (~120 days at 5 s).
 pub const TTL_EXTEND_TO: u32 = 17_280 * 120;
 pub const TTL_THRESHOLD: u32 = 17_280 * 30;
+/// Shortest review window a deal may set: the client always gets time to object.
+pub const MIN_REVIEW_SECS: u64 = 30;

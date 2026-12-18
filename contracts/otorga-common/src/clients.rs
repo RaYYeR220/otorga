@@ -1,7 +1,7 @@
 //! Cross-contract interfaces between the account and its referee.
 use soroban_sdk::{contractclient, Env};
 
-use crate::types::MilestoneState;
+use crate::types::{DealTerms, MilestoneState};
 
 #[contractclient(name = "RefereeClient")]
 pub trait RefereeInterface {
@@ -12,4 +12,5 @@ pub trait RefereeInterface {
 #[contractclient(name = "AccountClient")]
 pub trait AccountInterface {
     fn state(env: Env, i: u32) -> MilestoneState;
+    fn terms(env: Env) -> DealTerms;
 }

@@ -26,14 +26,16 @@ exists; until then the site says testnet only.
 
 `/try` signs with three testnet keys on the server, plus a keeper that holds no role in any deal.
 Every run is a real escrow; the provider's USDC goes back to the client after each run, so a run
-costs only Trustless Work's 0.3% fee. Rate-limited per IP, with a daily cap per deployment.
+costs only Trustless Work's 0.3% fee. Every demo milestone also has a deadline (90 s for *never
+delivered*, 10 min for the others): a run nobody finishes is refunded to the client by the deadline
+clause, which the scheduled keeper fires. Rate-limited per IP, with a daily cap per deployment.
 
 | role | public key (testnet) |
 |---|---|
-| client | `GD5GL3XZXXFTGXTYBUVRAVJOZKSELNEMTONTKN5GYJLEQFE6UGD3KSMU` |
-| provider | `GAA4EHADQZMOVX7B4F66VRLEWQFQ4U3E2QTCUHOMN5MZ67IQJ3NWFTGR` |
-| arbiter | `GDFZCSZH2UKHBI7UQ7WPYM4OJXWFXXLBYFRXFHWM5ARY5Y4I6Q3Q2LNJ` |
-| keeper | `GDNSG7WFCAC7SZVE4IQICAM75RJASIG3UMNNMRNGB5PPZEBZ77RTLT52` |
+| client | `GD22DDRTDLSSUYW5RCJ3SZSNOE6NTJR72JCKRK5TR35BJ3PWANRXWZNF` |
+| provider | `GCLPZ4VN6T3NGDT7CH7V3WXHAVFP2YJGQEEDE5NXL5WH65GAH4OAM72L` |
+| arbiter | `GBJRJFM6LNBD4FAJ3LFX4Y4OBEESMJ7ZBMH3SRNALTA463QV7T4WD7YC` |
+| keeper | `GATL3PC724WLIUFZKPYF56M6NJJ2AYU4QIXI77NJ6UQRRPJCVI4BWZHD` |
 
 `node scripts/demo-keys.mjs` creates and funds a fresh set (friendbot XLM, USDC trustlines, test
 USDC bought on the testnet DEX) and writes them to `.env.local`.

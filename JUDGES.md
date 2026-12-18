@@ -53,7 +53,7 @@ The check is read-only, needs no keys and takes about 5 seconds. It confirms fou
 
 On mainnet, <!-- n:census.count -->22<!-- /n --> Trustless Work escrows hold <!-- n:census.usdc -->435.00<!-- /n --> USDC and have not moved for a median of <!-- n:census.median -->161<!-- /n --> days. None of them has an open dispute. <!-- n:census.archived -->21<!-- /n --> already have their balance archived.
 
-[census/README.md](census/README.md) has the method, the exact queries, the 29-row table and the caveats. The data is in [results/census.json](results/census.json).
+[census/README.md](census/README.md) has the method, the exact queries, the table of all <!-- n:census.stalled -->29<!-- /n --> stalled escrows and the caveats. The data is in [results/census.json](results/census.json).
 
 ## 6. Code map: five files
 

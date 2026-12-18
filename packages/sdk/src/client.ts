@@ -288,11 +288,17 @@ export class Otorga {
     const { escrow } = await this.resolve(deal);
     const expected = await this.read(escrow, "get_escrow");
     if (!opts.allowExcess) {
-      const e = scValToNative(expected) as { milestones: { amount: bigint }[]; trustline: { address: string } };
-      const total = e.milestones.reduce((sum, m) => sum + BigInt(m.amount), 0n);
+      const e = scValToNative(expected) as {
+        milestones: { amount: bigint; flags: { released: boolean; resolved: boolean } }[];
+        trustline: { address: string };
+      };
+      // only milestones still open need funds
+      const open = e.milestones.filter((m) => !m.flags.released && !m.flags.resolved);
+      const total = open.reduce((sum, m) => sum + BigInt(m.amount), 0n);
       const held = BigInt(scValToNative(await this.read(e.trustline.address, "balance", [new Address(escrow).toScVal()])));
-      if (amount > total - held) {
-        throw new OtorgaError(`funding ${amount} would put more than the ${total - held} the milestones still need`);
+      const need = total > held ? total - held : 0n;
+      if (amount > need) {
+        throw new OtorgaError(`funding ${amount} would put more than the ${need} the open milestones still need`);
       }
     }
     const signer = this.requireSigner().publicKey;

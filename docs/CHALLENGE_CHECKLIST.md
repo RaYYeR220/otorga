@@ -1,0 +1,20 @@
+# Criteria → evidence
+
+| criterion | where to see it |
+|---|---|
+| **A working demo** | <!-- n:link.try -->`/try` (site link pending)<!-- /n -->: three live testnet scenarios, no wallet needed. Every press is a transaction on Stellar Expert. Step-by-step: [JUDGES.md](../JUDGES.md) |
+| **A clear README: what it does** | [README → top and "The clauses"](../README.md) |
+| **A clear README: how to run it** | [README → "Run locally"](../README.md#run-locally) and `pnpm verify` |
+| **A clear README: which Stellar tools** | [README → "How it uses Stellar"](../README.md#how-it-uses-stellar) |
+| **A real problem for real users** | Freelancers get paid when a client goes silent; clients get refunded when nothing is delivered. On mainnet, <!-- n:census.count -->22<!-- /n --> Trustless Work escrows hold <!-- n:census.usdc -->435.00<!-- /n --> USDC unmoved for a median of <!-- n:census.median -->161<!-- /n --> days, with <!-- n:census.openDisputes -->0<!-- /n --> open disputes. Source: [census/README.md](../census/README.md) |
+| **Works on Stellar** | Soroban contracts on testnet: factory <!-- n:testnet.factory -->[`CBXD4YUHZK6Y336Z4QCHM36L5NBOCMJ26FSXZSSEZRWUKRGFXV3W5FYJ`](https://stellar.expert/explorer/testnet/contract/CBXD4YUHZK6Y336Z4QCHM36L5NBOCMJ26FSXZSSEZRWUKRGFXV3W5FYJ)<!-- /n -->, built from the attested release <!-- n:testnet.release -->[v0.1.0](https://github.com/RaYYeR220/otorga/releases/tag/v0.1.0)<!-- /n -->. <!-- n:testnet.tx -->48<!-- /n --> recorded transactions, all re-checkable with `pnpm verify`. Mainnet: <!-- n:mainnet.status -->not deployed yet: the scripts are ready (`scripts/deploy-mainnet.mjs`, `scripts/mainnet-runs.mjs`); mainnet rows appear here and in `pnpm verify` once they run<!-- /n -->. |
+| **Code quality and tests** | <!-- n:tests.total -->81<!-- /n --> test cases, with contract tests on the real Trustless Work and Reflector wasms. CI on every push. [SECURITY.md](../SECURITY.md) maps each defence to its tests |
+| **Honesty about limits** | [README → "Honest limits"](../README.md#honest-limits), [CLAIMS.md](../CLAIMS.md) (with NOT-CLAIMED) |
+
+## Ecosystem tools
+
+| tool | used for | status |
+|---|---|---|
+| **Trustless Work** | The escrows themselves. Every deal is a Trustless Work V1 multi-release escrow deployed from Trustless Work's own wasm. Otorga's account holds the approver, service provider, release signer and platform roles, and its referee is the dispute resolver. Releases and refunds are Trustless Work's own `approve_milestone`, `release_milestone_funds`, `dispute_milestone` and `resolve_milestone_dispute`. | live on testnet |
+| **Reflector** | The FX feed for local-value milestones: v7.1 `lastprice`, failing closed on stale prices. | live on testnet (BRL, MXN, ARS, XAU); mainnet quotes (CLP) are read by `scripts/mainnet-runs.mjs` |
+| **Cavos** | Studio wallets: Google or email sign-in, a classic G-account, gasless on testnet through a fee-bump relay. The SDK's `cavosSigner` wraps Cavos Kit's `signXdr`. | built; **not yet verified with a real Cavos account** |

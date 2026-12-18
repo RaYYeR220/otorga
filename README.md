@@ -24,13 +24,13 @@ On Stellar mainnet, **<!-- n:census.count -->22<!-- /n --> Trustless Work escrow
 
 Source: a census of all <!-- n:census.escrows -->1,441<!-- /n --> Trustless Work escrows ever deployed on mainnet, read at ledger <!-- n:census.ledger -->66,049,966<!-- /n --> (<!-- n:census.time -->2026-12-17 20:59 UTC<!-- /n -->). Test-like escrows are excluded. Method, queries and caveats are in [census/README.md](census/README.md).
 
-A designer in Cebu finishes a logo for a café in Valparaíso and submits it. The owner goes quiet. With Otorga the escrow says "released 3 days after delivery unless you object". On day 3 anyone triggers it, the designer is paid, and Trustless Work takes its 0.3%.
+A developer in İzmir delivers an online menu in Spanish, English and Turkish for a café in Valparaíso. The owner goes quiet. With Otorga the escrow says "released 3 days after delivery unless you object". On day 3 anyone triggers it, the developer is paid, and Trustless Work takes its 0.3%.
 
 The reverse also works. A client in İzmir pays a developer in Bogotá who never delivers. On the deadline the money goes home by itself.
 
 ## Try it
 
-- **Live demo:** <!-- n:link.try -->`/try` (site link pending)<!-- /n -->. Three scenarios on Stellar testnet, no wallet needed. Every button press is a transaction you can open on Stellar Expert.
+- **Live demo:** <!-- n:link.try -->[`/try`](https://otorga.vercel.app/try)<!-- /n -->. Three scenarios on Stellar testnet, no wallet needed. Every button press is a transaction you can open on Stellar Expert.
 - **Video:** <!-- n:video -->_video link pending_<!-- /n -->
 - **Check every claim against the chain** (read-only, no keys, about 5 s):
 
@@ -110,7 +110,7 @@ import { Otorga, keypairSigner } from "@otorga/sdk";
 
 const client = new Otorga({ network: "testnet", signer: keypairSigner(process.env.CLIENT_SECRET!) });
 const deal = await client.createDeal({
-  title: "Logo for Café Valparaíso",
+  title: "Online menu in ES/EN/TR",
   provider: "G…",
   arbiter: "G…",
   milestones: [

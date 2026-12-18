@@ -2,7 +2,7 @@
 
 | criterion | where to see it |
 |---|---|
-| **A working demo** | <!-- n:link.try -->`/try` (site link pending)<!-- /n -->: three live testnet scenarios, no wallet needed. Every press is a transaction on Stellar Expert. Step-by-step: [JUDGES.md](../JUDGES.md) |
+| **A working demo** | <!-- n:link.try -->[`/try`](https://otorga.vercel.app/try)<!-- /n -->: three live testnet scenarios, no wallet needed. Every press is a transaction on Stellar Expert. Step-by-step: [JUDGES.md](../JUDGES.md) |
 | **A clear README: what it does** | [README → top and "The clauses"](../README.md) |
 | **A clear README: how to run it** | [README → "Run locally"](../README.md#run-locally) and `pnpm verify` |
 | **A clear README: which Stellar tools** | [README → "How it uses Stellar"](../README.md#how-it-uses-stellar) |

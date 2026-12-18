@@ -2,7 +2,7 @@
 
 Everything below runs on Stellar testnet with real Trustless Work escrows and the live Reflector feed. You need no wallet and no key.
 
-## 1. The client goes quiet: <!-- n:link.try.quiet -->`/try?s=quiet` (site link pending)<!-- /n -->
+## 1. The client goes quiet: <!-- n:link.try.quiet -->[`/try?s=quiet`](https://otorga.vercel.app/try?s=quiet)<!-- /n -->
 
 1. Press **Start**. The page creates a Trustless Work escrow with an Otorga account and referee, then funds it with <!-- n:demo.amount -->1<!-- /n --> USDC. The review window is <!-- n:demo.review -->60<!-- /n --> seconds.
 2. Press **Deliver**. The provider calls `submit(0, evidence)` on the account, and the escrow's milestone status becomes `submitted`.
@@ -13,7 +13,7 @@ Everything below runs on Stellar testnet with real Trustless Work escrows and th
    - The only authorization entry belongs to the Otorga account, and its signature is `{vec:[{symbol:"Rule"}]}`. No key signed for the approver.
    - The provider receives <!-- n:demo.net -->0.997<!-- /n --> USDC. Trustless Work's fee wallet receives <!-- n:demo.fee -->0.003<!-- /n -->.
 
-## 2. Priced in pesos: <!-- n:link.try.pesos -->`/try?s=pesos` (site link pending)<!-- /n -->
+## 2. Priced in pesos: <!-- n:link.try.pesos -->[`/try?s=pesos`](https://otorga.vercel.app/try?s=pesos)<!-- /n -->
 
 The milestone is worth <!-- n:demo.local -->20 MXN<!-- /n --> and the escrow holds a USDC buffer. After the window, **Fire now** calls `fire(0)` on the account. In one transaction it:
 
@@ -24,7 +24,7 @@ The milestone is worth <!-- n:demo.local -->20 MXN<!-- /n --> and the escrow hol
 
 A recorded example on the BRL feed: <!-- n:testnet.tx.local -->[`f02deb7d…`](https://stellar.expert/explorer/testnet/tx/f02deb7d2250cc49312575b500657a9e425535e219170a6bad75ffe906041d5b)<!-- /n -->. The account never holds funds after the transaction. A price older than <!-- n:const.maxPriceAgeMin -->15<!-- /n --> minutes is refused with <!-- n:err.StalePrice -->`StalePrice` #120<!-- /n --> and the escrow is left untouched.
 
-## 3. Never delivered: <!-- n:link.try.never -->`/try?s=never` (site link pending)<!-- /n -->
+## 3. Never delivered: <!-- n:link.try.never -->[`/try?s=never`](https://otorga.vercel.app/try?s=never)<!-- /n -->
 
 The milestone is due in <!-- n:demo.deadline -->90<!-- /n --> seconds, and the provider never shows up.
 

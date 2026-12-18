@@ -9,7 +9,7 @@ const client = new Otorga({ network: "testnet", signer: keypairSigner(process.en
 
 // a Trustless Work escrow + its Otorga account + referee, in one transaction
 const deal = await client.createDeal({
-  title: "Logo for Café Valparaíso",
+  title: "Online menu in ES/EN/TR",
   provider: "G…",
   arbiter: "G…",
   milestones: [

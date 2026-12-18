@@ -3,7 +3,7 @@
 //   node scripts/deploy-mainnet.mjs                     plan only: checks, release hashes, cost
 //   node scripts/deploy-mainnet.mjs --yes               install the release wasms + deploy the factory
 //
-// Options: --release <tag> (default v0.1.0), --identity <stellar-cli identity> (default otorga-main).
+// Options: --release <tag> (default v0.2.0), --identity <stellar-cli identity> (default otorga-main).
 // The wasms are downloaded from the GitHub release and checked against its SHA256SUMS before
 // anything is sent; the factory is deployed with Lineage::Mainnet over Trustless Work's installed
 // mainnet wasm 2ddb5ef1…. Writes deployments/mainnet.json.
@@ -14,7 +14,7 @@ import { NETWORKS, accountExists, deploy, planCost, wasmFiles } from "./deploy.m
 
 const { values } = parseArgs({
   options: {
-    release: { type: "string", default: "v0.1.0" },
+    release: { type: "string", default: "v0.2.0" },
     identity: { type: "string", default: "otorga-main" },
     yes: { type: "boolean", default: false },
   },

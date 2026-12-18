@@ -33,9 +33,14 @@ const root = new URL("../", import.meta.url);
 const dep = JSON.parse(readFileSync(new URL("deployments/testnet.json", root), "utf8"));
 const server = new rpc.Server(dep.rpc);
 const FEE_WALLET = dep.lineage.Testnet;
-const spec = (p) => contract.Spec.fromWasm(readFileSync(new URL(p, root)));
-const factorySpec = spec("contracts/target/wasm32v1-none/release/otorga_factory.wasm");
-const accountSpec = spec("contracts/target/wasm32v1-none/release/otorga_account.wasm");
+// specs of the deployed wasms: the release assets when the deployment came from a release
+const wasmPath = (name) =>
+  dep.release
+    ? `scripts/.release/${dep.release.tag}/${name}_v${dep.release.tag.slice(1)}.wasm`
+    : `contracts/target/wasm32v1-none/release/${name}.wasm`;
+const spec = (name) => contract.Spec.fromWasm(readFileSync(new URL(wasmPath(name), root)));
+const factorySpec = spec("otorga_factory");
+const accountSpec = spec("otorga_account");
 
 const cli = (args) => execFileSync("stellar", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 const key = (alias) => Keypair.fromSecret(cli(["keys", "secret", alias]));

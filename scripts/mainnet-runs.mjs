@@ -10,7 +10,7 @@
 //   node scripts/mainnet-runs.mjs                plan only (balances, quotes, what would be sent)
 //   node scripts/mainnet-runs.mjs --yes          run on mainnet
 //   node scripts/mainnet-runs.mjs --network testnet --client otorga-t-client \
-//        --provider otorga-t-provider --currency BRL --yes            rehearsal on testnet
+//        --provider otorga-t-provider --arbiter otorga-t-arbiter --currency BRL --yes   rehearsal
 //
 // Setup (with --yes, skipped with --skip-setup): creates the provider account if needed (3 XLM from
 // the client), adds the USDC trustline to both, and swaps --swap-xlm XLM (default 3) to USDC on the
@@ -30,6 +30,7 @@ const { values } = parseArgs({
     network: { type: "string", default: "mainnet" },
     client: { type: "string", default: "otorga-main" },
     provider: { type: "string", default: "otorga-main-provider" },
+    arbiter: { type: "string", default: "otorga-main-arbiter" },
     keeper: { type: "string" },
     currency: { type: "string" },
     "local-amount": { type: "string", default: "200" },
@@ -59,6 +60,7 @@ const after = (amount) => amount - (amount * 30n) / 10_000n; // 0.3% Trustless W
 
 const clientAddr = address(values.client);
 const providerAddr = address(values.provider);
+const arbiterAddr = address(values.arbiter); // never a party: the contracts refuse that
 const keeperAlias = values.keeper ?? values.client;
 const make = (alias) =>
   new Otorga({ network, factory: dep?.factory, signer: keypairSigner(secret(alias)) });
@@ -80,7 +82,8 @@ const reader = new Otorga({ network, factory: dep?.factory });
 const quote = await reader.quoteLocal(currency, localAmount).catch((e) => ({ error: e.message }));
 const total = AMOUNTS.silence + AMOUNTS.deadline + AMOUNTS.buffer;
 console.log(`network ${network}, factory ${dep?.factory ?? "NOT DEPLOYED"}`);
-console.log(`client/arbiter ${values.client} ${clientAddr}: ${JSON.stringify(await classicBalances(clientAddr))}`);
+console.log(`client ${values.client} ${clientAddr}: ${JSON.stringify(await classicBalances(clientAddr))}`);
+console.log(`arbiter ${values.arbiter} ${arbiterAddr} (signs only if a party disputes)`);
 console.log(`provider ${values.provider} ${providerAddr}: ${JSON.stringify(await classicBalances(providerAddr))}`);
 console.log(`deposits: ${Number(total) / 1e7} USDC (A 0.20, B 0.10, C 0.30 buffer)`);
 console.log(`local value: ${values["local-amount"]} ${currency} →`, quote.error ? quote.error : `${Number(quote.usdc) / 1e7} USDC at ${quote.price} (round ${new Date(quote.timestamp * 1000).toISOString()}${quote.stale ? ", STALE" : ""})`);
@@ -136,7 +139,7 @@ const refused = (deal, step, e) => {
   log(`OK   [${deal}] ${step} refused: ${e instanceof OtorgaError ? e.reason : e}`);
 };
 const now = () => Math.floor(Date.now() / 1000);
-const terms = (title, milestone) => ({ title, provider: providerAddr, arbiter: clientAddr, milestones: [milestone] });
+const terms = (title, milestone) => ({ title, provider: providerAddr, arbiter: arbiterAddr, milestones: [milestone] });
 
 const A = await client.createDeal(terms("Otorga live: silence", { amount: AMOUNTS.silence, reviewSecs: REVIEW, deadline: now() + 3_600, settlement: { kind: "token" } }));
 note("A", "createDeal", A);
@@ -201,7 +204,7 @@ const key = network === "mainnet" ? "live" : "rehearsal";
   ranAt: new Date().toISOString(),
   factory: dep.factory,
   release: dep.release?.tag ?? null,
-  parties: { client: clientAddr, provider: providerAddr, arbiter: clientAddr, keeper: address(keeperAlias) },
+  parties: { client: clientAddr, provider: providerAddr, arbiter: arbiterAddr, keeper: address(keeperAlias) },
   deals: { A: { account: A.account, escrow: A.escrow }, B: { account: B.account, escrow: B.escrow }, C: { account: C.account, escrow: C.escrow } },
   steps,
 });

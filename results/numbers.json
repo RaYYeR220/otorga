@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T19:03:34.313Z",
+  "generatedAt": "2026-12-18T20:51:39.768Z",
   "census": {
     "snapshot": {
       "ledger": 66049966,
@@ -35,31 +35,32 @@
   "live": {
     "testnet": {
       "runs": {
-        "e2e": 2,
-        "sdk": 2,
-        "keeper": 2,
-        "rehearsal": 1
+        "e2e": 3,
+        "sdk": 3,
+        "keeper": 4,
+        "rehearsal": 2
       },
-      "transactions": 48,
-      "nativeReleases": 6,
-      "deadlineRefunds": 3,
-      "localSettlements": 3,
-      "refusalsRecorded": 5
+      "transactions": 78,
+      "nativeReleases": 9,
+      "deadlineRefunds": 5,
+      "localSettlements": 5,
+      "refusalsRecorded": 8,
+      "sweeps": 1
     },
     "mainnet": null
   },
   "tests": {
     "counted": "test cases in source: #[test] in contracts, it() in packages (live tests included)",
     "contracts": {
-      "account": 36,
+      "account": 53,
       "referee": 8,
-      "factory": 7
+      "factory": 9
     },
     "packages": {
       "sdk": 18,
-      "keeper": 9,
+      "keeper": 10,
       "mcp": 3
     },
-    "total": 81
+    "total": 101
   }
 }

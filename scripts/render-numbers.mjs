@@ -78,6 +78,7 @@ function runs(network) {
     deadlineRefunds: has(/expire.*(referee|refund)/i),
     localSettlements: has(/fire\(\d\).*(local|Reflector)/i),
     refusalsRecorded: has(/refused|inside the review window/),
+    sweeps: steps.filter((x) => x === "sweep").length,
   };
 }
 

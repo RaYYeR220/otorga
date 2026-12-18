@@ -88,11 +88,13 @@ for (const [k, n] of Object.entries({ ...t.contracts, ...t.packages })) v[`tests
 for (const [file, prefix] of [
   ["contracts/otorga-account/src/errors.rs", "err"],
   ["contracts/otorga-referee/src/lib.rs", "refErr"],
+  ["contracts/otorga-factory/src/lib.rs", "facErr"],
 ]) {
   for (const m of read(file).matchAll(/^\s*(\w+)\s*=\s*(\d+),/gm)) v[`${prefix}.${m[1]}`] = `\`${m[1]}\` #${m[2]}`;
 }
 v["const.maxPriceAge"] = read("contracts/otorga-account/src/local.rs").match(/MAX_PRICE_AGE: u64 = (\d+)/)[1];
 v["const.maxPriceAgeMin"] = String(Number(v["const.maxPriceAge"]) / 60);
+v["const.minReview"] = read("contracts/otorga-common/src/lib.rs").match(/MIN_REVIEW_SECS: u64 = (\d+)/)[1];
 
 // the /try scenarios, from the web app's demo server
 {
@@ -151,6 +153,7 @@ const CLAUSES = [
   ["deadline", "Deadline: refunded when nothing was delivered"],
   ["local", "Local value: paid at the Reflector rate"],
   ["refusal", "Refused on-chain (too early)"],
+  ["sweep", "Leftover returned to the client (sweep)"],
   ["setup", "Deal setup: create, fund, deliver"],
   ["upkeep", "Keeper upkeep: TTL extension"],
 ];
@@ -162,6 +165,7 @@ function clauseOf(kind, step, deal) {
     return { A: "silence", B: "deadline", C: "local" }[deal] ?? "setup";
   }
   if (/^(keeper )?(extend|restore)/.test(step)) return "upkeep";
+  if (/sweep/.test(step)) return "sweep";
   if (/^release/.test(step) || /release_milestone_funds|approve_milestone/.test(step)) return "silence";
   if (/dispute_milestone|expire/.test(step)) return "deadline";
   if (/fire\(\d\).*(local|Reflector)/i.test(step)) return "local";

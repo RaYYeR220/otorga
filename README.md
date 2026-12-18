@@ -43,31 +43,36 @@ The reverse also works. A client in İzmir pays a developer in Bogotá who never
   - every deal runs the account wasm it was created with;
   - every recorded transaction succeeded, or failed where a refusal was recorded;
   - every recorded USDC balance change happened, to the stroop.
-- **Proof:** [PROOF.md](PROOF.md) lists all <!-- n:testnet.tx -->48<!-- /n --> recorded testnet transactions by clause. [JUDGES.md](JUDGES.md) is a five-minute path through the demo.
+- **Proof:** [PROOF.md](PROOF.md) lists all <!-- n:testnet.tx -->78<!-- /n --> recorded testnet transactions by clause. [JUDGES.md](JUDGES.md) is a five-minute path through the demo.
 
 ## The clauses
 
 | clause | how it fires | refused with |
 |---|---|---|
 | **Review window** | The provider calls `submit(i, evidence)`. After `review_secs` of silence, anyone calls Trustless Work's `approve_milestone` + `release_milestone_funds` directly, and the account authorizes both with `Proof::Rule`. `fire(i)` on the account does the same. | <!-- n:err.WindowOpen -->`WindowOpen` #105<!-- /n -->, <!-- n:err.NotSubmitted -->`NotSubmitted` #103<!-- /n -->, <!-- n:err.Disputed -->`Disputed` #106<!-- /n -->, <!-- n:err.Closed -->`Closed` #110<!-- /n --> |
-| **Deadline** | After `deadline`, with nothing submitted, anyone calls `expire(i)`. The account opens the dispute on the escrow as approver. The referee, the escrow's dispute resolver, resolves it 100% to the client. | <!-- n:err.DeadlineNotReached -->`DeadlineNotReached` #108<!-- /n -->, <!-- n:err.AlreadySubmitted -->`AlreadySubmitted` #104<!-- /n -->, <!-- n:err.NoDeadline -->`NoDeadline` #109<!-- /n --> |
-| **Local value** | `fire(i)` or `approve(i)` reads Reflector `lastprice` for the currency. The provider gets `min(owed, received)` and the client the rest, in the same transaction. | <!-- n:err.NoPrice -->`NoPrice` #119<!-- /n -->, <!-- n:err.StalePrice -->`StalePrice` #120<!-- /n -->, <!-- n:err.BadPrice -->`BadPrice` #121<!-- /n -->. The direct path refuses it: <!-- n:err.LocalViaFire -->`LocalViaFire` #118<!-- /n --> |
+| **Deadline** | After `deadline`, with nothing submitted, anyone calls `expire(i)`. The account opens the dispute on the escrow as approver. The referee, the escrow's dispute resolver, resolves it 100% to the client. The refund wins: a party dispute after the deadline is refused (<!-- n:err.DeadlinePassed -->`DeadlinePassed` #107<!-- /n -->), and the arbiter cannot rule on such a milestone (<!-- n:refErr.DeadlineRefund -->`DeadlineRefund` #204<!-- /n -->). | <!-- n:err.DeadlineNotReached -->`DeadlineNotReached` #108<!-- /n -->, <!-- n:err.AlreadySubmitted -->`AlreadySubmitted` #104<!-- /n -->, <!-- n:err.NoDeadline -->`NoDeadline` #109<!-- /n --> |
+| **Local value** | `fire(i)` or `approve(i)` reads Reflector `lastprice` for the currency. The provider gets `min(owed, received)` first and the client the rest, in the same transaction. If the client cannot receive, its share waits for `claim()`. | <!-- n:err.NoPrice -->`NoPrice` #119<!-- /n -->, <!-- n:err.StalePrice -->`StalePrice` #120<!-- /n -->, <!-- n:err.BadPrice -->`BadPrice` #121<!-- /n -->. The direct path refuses it: <!-- n:err.LocalViaFire -->`LocalViaFire` #118<!-- /n --> |
 
-People act through the account. The client calls `approve(i)` to release now. The client or the provider calls `dispute(i, by, reason)`, which stops the clock. The arbiter calls the referee's `rule(i, to_provider)` to split a disputed milestone (<!-- n:refErr.NotDisputed -->`NotDisputed` #201<!-- /n --> without a party dispute).
+People act through the account. The client calls `approve(i)` to release now. The client or the provider calls `dispute(i, by, reason)`, which stops the clock. Anyone calls the referee's `sweep()` once every milestone is closed, which returns what is left in the escrow (over-funding, stray transfers) to the client. The arbiter calls the referee's `rule(i, to_provider)` to split a disputed milestone (<!-- n:refErr.NotDisputed -->`NotDisputed` #201<!-- /n --> without a party dispute).
 
 ## How it uses Stellar
 
 - **The account authorizes by rule.** `otorga-account` is a Soroban custom account. It implements `__check_auth` and holds four roles of a Trustless Work V1 escrow: approver, service provider, release signer and platform. When Trustless Work calls `require_auth` on it, `__check_auth` accepts `Proof::Rule`, a signature with no key material, but only when:
+  - the entry authorizes exactly one call;
   - the call is to the bound escrow;
   - the function is on the allow-list;
   - the arguments name the account itself;
   - the clause holds on the account's own storage.
 
-  So a keeper with no role calls Trustless Work's own functions, and nothing else is authorized. On the testnet build the Trustless Work fee address must be the official one.
+  So a keeper with no role calls Trustless Work's own functions, and nothing else is authorized. The check writes nothing. On the testnet build the Trustless Work fee address must be the official one.
 - **The escrows are Trustless Work's own wasm.** The factory deploys each escrow from Trustless Work's installed V1 multi-release wasm, so indexers and the Trustless Work viewer see a normal escrow. Both deployed builds are handled: on testnet the fee address is a call parameter; on mainnet it is hardcoded and the call arguments differ.
 - **Reflector v7.1 FX.** The local amount is valued with `lastprice(Asset::Other(symbol))` (USD per unit, 14 decimals). It fails closed when the price is missing, non-positive or older than <!-- n:const.maxPriceAge -->900<!-- /n --> s. The escrow is left untouched.
-- **Binding is checked in the constructor.** The account's `__constructor` reads the escrow and refuses to exist unless its roles name this account and its referee, and its token, amounts and receivers match the terms (<!-- n:err.NotBound -->`NotBound` #100<!-- /n -->, <!-- n:err.TermsMismatch -->`TermsMismatch` #101<!-- /n -->).
-- **Deterministic deploys and drop-in.** `create_deal` deploys the escrow, referee and account in one transaction at addresses derived from the creator and a salt. For an escrow created elsewhere, such as the Trustless Work dApp or API, `predict(creator, salt)` gives the addresses to put in its roles, and `attach` deploys the account and referee for it.
+- **Binding is checked in the constructor.** The account's `__constructor` refuses to exist unless:
+  - the escrow runs Trustless Work's own wasm for the lineage (<!-- n:err.NotTrustlessWork -->`NotTrustlessWork` #123<!-- /n -->);
+  - its roles name this account and its referee (<!-- n:err.NotBound -->`NotBound` #100<!-- /n -->);
+  - its token, amounts and receivers match the terms (<!-- n:err.TermsMismatch -->`TermsMismatch` #101<!-- /n -->);
+  - the terms themselves are sane (<!-- n:err.BadTerms -->`BadTerms` #122<!-- /n -->): a review window of at least <!-- n:const.minReview -->30<!-- /n --> s, a future deadline, an arbiter who is not a party.
+- **Deterministic deploys and drop-in.** `create_deal` deploys the escrow, referee and account in one transaction at addresses derived from the creator, the terms and a salt. For an escrow created elsewhere, such as the Trustless Work dApp or API, `predict(creator, terms, salt)` gives the addresses to put in its roles, and `attach` deploys the account and referee for it. The addresses commit to the exact terms, so the clauses cannot change after the escrow is funded.
 - **State expiry.** The keeper extends the TTL of every entry a payout needs (the escrow instance, Trustless Work's escrow data, the escrow's USDC balance, the account and referee) and sends `RestoreFootprint` for archived ones before acting.
 - **SEP-55 verified build.** On each `v*` tag GitHub Actions builds the wasms with `source_repo` in their contract meta, attests the build (SLSA provenance) and publishes them. The deploy scripts install exactly those release assets after checking their sha256.
 
@@ -151,7 +156,7 @@ for (const { i, action } of await keeper.due(deal.account)) {
 | `deployments/` | contract IDs and every live run with its transactions |
 | `scripts/` | deploy, live runs, `verify-onchain`, docs and numbers rendering (`pnpm run numbers`, `pnpm run docs`) |
 
-<!-- n:tests.total -->81<!-- /n --> test cases: <!-- n:tests.contracts -->51<!-- /n --> contract tests and <!-- n:tests.packages -->30<!-- /n --> package tests. The contract tests run on the real deployed Trustless Work and Reflector wasms, and the decisive authorization tests use hand-built authorization entries, never mocked auth.
+<!-- n:tests.total -->101<!-- /n --> test cases: <!-- n:tests.contracts -->70<!-- /n --> contract tests and <!-- n:tests.packages -->31<!-- /n --> package tests. The contract tests run on the real deployed Trustless Work and Reflector wasms, and the decisive authorization tests use hand-built authorization entries, never mocked auth.
 
 ## Run locally
 
@@ -171,9 +176,10 @@ node scripts/deploy.mjs testnet --release v0.1.0 --identity <stellar-cli identit
 
 ## Honest limits
 
-- **Not audited.**
+- **Not audited.** It has had one independent review (Dec 18). Every finding is fixed in v0.2.0 or documented; see [SECURITY.md](SECURITY.md#independent-review-dec-18).
 - **Testnet only today.** The mainnet deploy and live-run scripts are ready, and mainnet rows appear in [PROOF.md](PROOF.md) and `pnpm verify` when they run.
-- **The arbiter is one named address**, a person or a contract. There are no panels or juries.
+- **The arbiter is one named address**, a person or a contract. There are no panels or juries, and there is no fallback if the arbiter disappears.
+- **On Stellar mainnet, the escrow's token must be one that Trustless Work's fee account trusts.** Otorga deals use USDC, which it does.
 - **Local value follows Reflector's 5-minute feed** and refuses prices older than <!-- n:const.maxPriceAgeMin -->15<!-- /n --> minutes. A milestone can wait for a fresh round; it never pays at a stale rate.
 - **Trustless Work V1 only.** V2 escrows (multi-approver) are not supported yet.
 - **The repository's keeper is a GitHub Actions cron.** Every clause is permissionless, so anyone can run their own keeper.

@@ -197,11 +197,11 @@ export async function act(account: string, action: Action, opts: { split?: "prov
     case "early": {
       const link = (h: string) => keeper.txLink(h);
       if (m.deadline && !m.state.submittedAt) {
-        const r = await send("keeper", (o) => refuseDirect(o, account, "expire", i));
+        const r = await send("keeper", (o) => refuseDirect(o, account, d.escrow, "expire", i));
         if (!r.refused) throw new DemoError("The deadline has passed: it is no longer early.", 409);
         steps.push(refusal("early.expire", "keeper", r, link));
       } else if (local) {
-        const r = await send("keeper", (o) => refuseDirect(o, account, "fire", i));
+        const r = await send("keeper", (o) => refuseDirect(o, account, d.escrow, "fire", i));
         if (!r.refused) throw new DemoError("The review window has passed: it is no longer early.", 409);
         steps.push(refusal("early.fire", "keeper", r, link));
       } else {

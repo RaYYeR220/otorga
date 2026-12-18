@@ -106,6 +106,32 @@ function accountKeys(account: string, wasm: string, i: number): xdr.LedgerKey[] 
   ];
 }
 
+/** Every ledger key some read-only calls touch, from their simulations' footprints. */
+async function readKeys(o: Otorga, calls: { contract: string; fn: string; args?: xdr.ScVal[] }[]): Promise<xdr.LedgerKey[]> {
+  const keys = new Map<string, xdr.LedgerKey>();
+  for (const c of calls) {
+    const sim = await o.server.simulateTransaction(o.buildTx(Operation.invokeContractFunction({ contract: c.contract, function: c.fn, args: c.args ?? [] })));
+    if (!rpc.Api.isSimulationSuccess(sim)) continue;
+    const fp = sim.transactionData.build().resources.footprint;
+    for (const k of [...fp.readOnly, ...fp.readWrite]) keys.set(k.toXDR("base64"), k);
+  }
+  return [...keys.values()];
+}
+
+/**
+ * What the account reads before a clause check can refuse: its instance and code, the
+ * milestone record, and the escrow's own state (fire and expire read Trustless Work first).
+ */
+async function clauseKeys(o: Otorga, account: string, escrow: string, i: number): Promise<xdr.LedgerKey[]> {
+  const u32 = nativeToScVal(i, { type: "u32" });
+  const read = await readKeys(o, [
+    { contract: account, fn: "state", args: [u32] },
+    { contract: account, fn: "terms" },
+    { contract: escrow, fn: "get_escrow" },
+  ]);
+  return [...read, ...accountKeys(account, await wasmOf(o, account), i)];
+}
+
 /** The wasm hash an Otorga account runs (from its instance entry). */
 async function wasmOf(o: Otorga, account: string): Promise<string> {
   if (o.config.wasm.account) return o.config.wasm.account;
@@ -120,9 +146,12 @@ async function wasmOf(o: Otorga, account: string): Promise<string> {
 /** Send a transaction the network will reject, so the refusal is on the ledger with a hash. */
 async function forceSend(o: Otorga, tx: ReturnType<Otorga["buildTx"]>, data: xdr.SorobanTransactionData, extra: xdr.LedgerKey[], fee: bigint): Promise<string | undefined> {
   const fp = data.resources.footprint;
-  const seen = new Set([...fp.readOnly, ...fp.readWrite].map((k) => json(k)));
+  const id = (k: xdr.LedgerKey) => k.toXDR("base64");
+  const seen = new Set([...fp.readOnly, ...fp.readWrite].map(id));
+  const add = new Map<string, xdr.LedgerKey>();
+  for (const k of extra) if (!seen.has(id(k))) add.set(id(k), k);
   const sd = new SorobanDataBuilder(data);
-  sd.setReadOnly([...fp.readOnly, ...extra.filter((k) => !seen.has(json(k)))]);
+  sd.setReadOnly([...fp.readOnly, ...add.values()]);
   sd.setResources(
     Number(data.resources.instructions) + 8_000_000,
     Number(data.resources.diskReadBytes) + 20_000,
@@ -159,7 +188,7 @@ export async function refuseNative(o: Otorga, escrow: string, account: string, f
   if (!rpc.Api.isSimulationError(enf)) return { refused: false };
   const code = contractErrorCode(enf.error + "\n" + json(enf.events ?? []));
   const data = rec.transactionData.build();
-  const hash = await forceSend(o, t1, data, accountKeys(account, await wasmOf(o, account), i), BigInt(rec.minResourceFee) * 3n + 3_000_000n);
+  const hash = await forceSend(o, t1, data, await clauseKeys(o, account, escrow, i), BigInt(rec.minResourceFee) * 3n + 3_000_000n);
   return { refused: true, code, hash, simError: enf.error };
 }
 
@@ -168,15 +197,15 @@ export async function refuseNative(o: Otorga, escrow: string, account: string, f
  * (105 WindowOpen / 108 DeadlineNotReached); the call is then submitted with the footprint the
  * clause check reads, and fails on chain the same way.
  */
-export async function refuseDirect(o: Otorga, account: string, fn: "fire" | "expire", i: number): Promise<Refusal> {
+export async function refuseDirect(o: Otorga, account: string, escrow: string, fn: "fire" | "expire", i: number): Promise<Refusal> {
   const src = await o.sourceAccount();
   const args = [nativeToScVal(i, { type: "u32" })];
   const tx = o.buildTx(Operation.invokeContractFunction({ contract: account, function: fn, args }), src);
   const sim = await o.server.simulateTransaction(tx);
   if (!rpc.Api.isSimulationError(sim)) return { refused: false };
   const code = contractErrorCode(sim.error + "\n" + json(sim.events ?? []));
-  const keys = accountKeys(account, await wasmOf(o, account), i);
+  const keys = await clauseKeys(o, account, escrow, i);
   const empty = new SorobanDataBuilder().build();
-  const hash = await forceSend(o, tx, empty, keys, 2_000_000n);
+  const hash = await forceSend(o, tx, empty, keys, 4_000_000n);
   return { refused: true, code, hash, simError: sim.error };
 }

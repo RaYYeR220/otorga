@@ -15,6 +15,8 @@ export interface Deployment {
   lineage: { Testnet: string } | "Mainnet";
   usdc: { contract: string; issuer: string };
   reflectorFx: string;
+  /** The tagged release the contracts were built from. */
+  release?: { tag: string; url: string } | null;
 }
 
 export interface RunStep {

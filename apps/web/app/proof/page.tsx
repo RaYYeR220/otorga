@@ -65,6 +65,17 @@ export default async function ProofPage() {
                 {t.proof.contracts} <span className="badge">{t.net[net]}</span>
               </h2>
               <dl className={s.kv}>
+                {dep.release && (
+                  <>
+                    <dt>Release</dt>
+                    <dd>
+                      <a href={dep.release.url} target="_blank" rel="noreferrer" className="mono">
+                        {dep.release.tag} ↗
+                      </a>
+                      {dep.deployedAt && <span className={s.note}> · {dep.deployedAt.replace("T", " ").slice(0, 16)} UTC</span>}
+                    </dd>
+                  </>
+                )}
                 <dt>{t.proof.factory}</dt>
                 <dd>
                   <Addr addr={dep.factory} explorer={dep.explorer} full />

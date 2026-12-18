@@ -197,6 +197,20 @@ export default async function Home() {
                 {t.dropin.wasm}: <code title={dep.wasm.trustlessWorkEscrow}>{dep.wasm.trustlessWorkEscrow.slice(0, 16)}…</code>
               </p>
             )}
+            {dep && (
+              <p className={s.small}>
+                Testnet ·{" "}
+                {dep.release ? (
+                  <a href={dep.release.url} target="_blank" rel="noreferrer">
+                    {dep.release.tag} ↗
+                  </a>
+                ) : null}{" "}
+                · factory{" "}
+                <a className="mono" href={`${dep.explorer}/contract/${dep.factory}`} target="_blank" rel="noreferrer">
+                  {dep.factory.slice(0, 8)}…{dep.factory.slice(-5)}
+                </a>
+              </p>
+            )}
           </div>
           <pre className={s.code}>
             <code>{SAMPLE}</code>
@@ -208,7 +222,7 @@ export default async function Home() {
         <div className="wrap">
           <div className={s.proofHead}>
             <div className={s.stack}>
-              <p className="eyebrow">Stellar testnet</p>
+              <p className="eyebrow">Stellar testnet{dep?.release ? ` · ${dep.release.tag}` : ""}</p>
               <h2 className={s.h2}>{t.proofStrip.title}</h2>
               <p className="lede">{t.proofStrip.lede}</p>
             </div>

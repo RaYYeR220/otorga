@@ -99,7 +99,15 @@ function Studio({ t, usdcIssuer, factory, explorer, demoArbiter }: StudioProps) 
   const total = rows.reduce((sum, r, i) => sum + bufferOf(r, i), 0n);
 
   const valid = useMemo(
-    () => title.trim().length > 0 && G.test(provider) && G.test(arbiter) && provider !== address && rows.every((r, i) => bufferOf(r, i) > 0n && Number(r.reviewN) > 0),
+    // the account refuses the same terms (BadTerms): distinct parties, a review window of 30 s or more
+    () =>
+      title.trim().length > 0 &&
+      G.test(provider) &&
+      G.test(arbiter) &&
+      provider !== address &&
+      arbiter !== address &&
+      arbiter !== provider &&
+      rows.every((r, i) => bufferOf(r, i) > 0n && Number(r.reviewN) * SECS[r.reviewUnit] >= 30),
     [title, provider, arbiter, rows, quotes, address], // eslint-disable-line react-hooks/exhaustive-deps
   );
 

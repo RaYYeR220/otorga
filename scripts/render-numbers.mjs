@@ -23,7 +23,9 @@ function files(dir, ext) {
 const count = (dir, ext, re) => files(join(root, dir), ext).reduce((n, f) => n + (readFileSync(f, "utf8").match(re) ?? []).length, 0);
 
 // ---- census
-const c = json("results/census.json").totals;
+const censusFile = json("results/census.json");
+const c = censusFile.totals;
+const stalledRows = censusFile.escrows.filter((e) => e.classification === "stalled" && !e.test_like);
 const s = c.stalled_excluding_test_like;
 const census = {
   snapshot: { ledger: c.snapshot.rpc_latest_ledger, at: c.snapshot.snapshot_at },
@@ -43,6 +45,8 @@ const census = {
     openDisputes: s.disputed_open,
     balanceEntryArchived: s.balance_entry_archived,
     sameApproverAndProvider: s.self_dealing_roles,
+    // donation pots of the Kindfi platform (title "Kindfi - …"): possibly still fundraising
+    kindfiDonationPots: stalledRows.filter((e) => /^kindfi\b/i.test(e.title ?? "")).length,
   },
   bigQueryBytesBilled: 442_190_790_656,
 };

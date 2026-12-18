@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T21:52:24.206Z",
+  "generatedAt": "2026-12-18T19:03:34.313Z",
   "census": {
     "snapshot": {
       "ledger": 66049966,
@@ -27,7 +27,8 @@
       "untouchedSinceInit": 18,
       "openDisputes": 0,
       "balanceEntryArchived": 21,
-      "sameApproverAndProvider": 10
+      "sameApproverAndProvider": 10,
+      "kindfiDonationPots": 7
     },
     "bigQueryBytesBilled": 442190790656
   },

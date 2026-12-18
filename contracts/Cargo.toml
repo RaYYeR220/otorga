@@ -3,7 +3,7 @@ resolver = "2"
 members = ["otorga-common", "otorga-account", "otorga-referee", "otorga-factory"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/RaYYeR220/otorga"

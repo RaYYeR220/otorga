@@ -7,11 +7,24 @@
 //! checks the escrow's roles, so a deal can only come out bound correctly.
 //!
 //! For escrows created elsewhere (Trustless Work dApp or API, another app): `predict` gives the
-//! account and referee addresses to name in the escrow's roles, then `attach` deploys them.
+//! account and referee addresses to name in the escrow's roles, then `attach` deploys them. The
+//! addresses commit to the creator, the exact terms and a salt: whoever funds an escrow naming
+//! them knows which clauses will bind it.
 use otorga_common::tw::{NewMilestone, NewRoles, Tw};
 use otorga_common::{Deal, DealTerms, Lineage, TTL_EXTEND_TO, TTL_THRESHOLD};
 use soroban_sdk::xdr::ToXdr;
-use soroban_sdk::{contract, contractevent, contractimpl, contracttype, Address, Bytes, BytesN, Env, String, Vec};
+use soroban_sdk::{
+    contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, Address, Bytes, BytesN, Env,
+    Executable, String, Vec,
+};
+
+#[contracterror]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
+#[repr(u32)]
+pub enum Error {
+    /// `attach` needs an instance of the Trustless Work wasm this factory deploys.
+    NotTrustlessWork = 300,
+}
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -48,11 +61,14 @@ fn config(env: &Env) -> Config {
     env.storage().instance().get(&Key::Config).unwrap()
 }
 
-/// Per-contract deploy salt: sha256(creator ‖ salt ‖ tag). Binding the creator in stops anyone
-/// from front-running an integrator's `attach` with the same salt and other terms.
-fn derive(env: &Env, creator: &Address, salt: &BytesN<32>, tag: u8) -> BytesN<32> {
+/// Per-contract deploy salt: sha256(creator ‖ sha256(terms) ‖ salt ‖ tag). The creator stops
+/// anyone from front-running an integrator's `attach`; the terms hash stops the creator from
+/// choosing other clauses after the escrow was funded.
+fn derive(env: &Env, creator: &Address, terms: &DealTerms, salt: &BytesN<32>, tag: u8) -> BytesN<32> {
+    let terms_hash: BytesN<32> = env.crypto().sha256(&terms.clone().to_xdr(env)).into();
     let mut b = Bytes::new(env);
     b.append(&creator.clone().to_xdr(env));
+    b.append(&Bytes::from(terms_hash));
     b.append(&Bytes::from(salt.clone()));
     b.push_back(tag);
     env.crypto().sha256(&b).into()
@@ -110,8 +126,8 @@ fn deploy_pair(
     salt: &BytesN<32>,
 ) -> Deal {
     let deployer = env.deployer();
-    let account = deployer.with_current_contract(derive(env, creator, salt, ACCOUNT)).deployed_address();
-    let referee = deployer.with_current_contract(derive(env, creator, salt, REFEREE)).deploy_v2(
+    let account = deployer.with_current_contract(derive(env, creator, terms, salt, ACCOUNT)).deployed_address();
+    let referee = deployer.with_current_contract(derive(env, creator, terms, salt, REFEREE)).deploy_v2(
         c.referee_wasm.clone(),
         (
             account.clone(),
@@ -123,7 +139,7 @@ fn deploy_pair(
         ),
     );
     let account = deployer
-        .with_current_contract(derive(env, creator, salt, ACCOUNT))
+        .with_current_contract(derive(env, creator, terms, salt, ACCOUNT))
         .deploy_v2(c.account_wasm.clone(), (escrow.clone(), referee.clone(), c.lineage.clone(), terms.clone()));
     Deal { account, referee, escrow: escrow.clone() }
 }
@@ -151,10 +167,10 @@ impl OtorgaFactory {
     pub fn create_deal(env: Env, creator: Address, terms: DealTerms, salt: BytesN<32>) -> Deal {
         creator.require_auth();
         let c = config(&env);
-        let (account, referee) = Self::predict(env.clone(), creator.clone(), salt.clone());
+        let (account, referee) = Self::predict(env.clone(), creator.clone(), terms.clone(), salt.clone());
         let escrow = env
             .deployer()
-            .with_current_contract(derive(&env, &creator, &salt, ESCROW))
+            .with_current_contract(derive(&env, &creator, &terms, &salt, ESCROW))
             .deploy_v2(c.tw_wasm.clone(), ());
 
         let mut milestones = Vec::new(&env);
@@ -187,20 +203,24 @@ impl OtorgaFactory {
         deal
     }
 
-    /// `(account, referee)` that `create_deal` / `attach` deploy for `creator` and `salt`.
-    pub fn predict(env: Env, creator: Address, salt: BytesN<32>) -> (Address, Address) {
+    /// `(account, referee)` that `create_deal` / `attach` deploy for `creator`, `terms` and `salt`.
+    /// An escrow created elsewhere names these in its roles.
+    pub fn predict(env: Env, creator: Address, terms: DealTerms, salt: BytesN<32>) -> (Address, Address) {
         let d = env.deployer();
         (
-            d.with_current_contract(derive(&env, &creator, &salt, ACCOUNT)).deployed_address(),
-            d.with_current_contract(derive(&env, &creator, &salt, REFEREE)).deployed_address(),
+            d.with_current_contract(derive(&env, &creator, &terms, &salt, ACCOUNT)).deployed_address(),
+            d.with_current_contract(derive(&env, &creator, &terms, &salt, REFEREE)).deployed_address(),
         )
     }
 
     /// Bind an Otorga account and referee to an escrow created elsewhere, whose roles already name
-    /// `predict(creator, salt)`. The account's constructor refuses anything else.
+    /// `predict(creator, terms, salt)`. The account's constructor refuses anything else.
     pub fn attach(env: Env, creator: Address, escrow: Address, terms: DealTerms, salt: BytesN<32>) -> Deal {
         creator.require_auth();
         let c = config(&env);
+        if escrow.executable() != Some(Executable::Wasm(c.tw_wasm.clone())) {
+            panic_with_error!(&env, Error::NotTrustlessWork);
+        }
         let deal = deploy_pair(&env, &c, &creator, &escrow, &terms, &salt);
         record(&env, &creator, &deal);
         deal

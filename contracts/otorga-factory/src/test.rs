@@ -121,7 +121,7 @@ fn create_deal_binds_escrow_account_and_referee() {
         let fx = setup(mainnet);
         let terms = fx.terms(true);
         let s = salt(&fx.env, 7);
-        let predicted = fx.f().predict(&fx.creator, &s);
+        let predicted = fx.f().predict(&fx.creator, &terms, &s);
         let deal = fx.create(&terms, &s);
         assert_eq!((deal.account.clone(), deal.referee.clone()), predicted);
 
@@ -202,16 +202,18 @@ fn deals_are_numbered() {
 }
 
 #[test]
-fn a_salt_is_used_once_per_creator() {
+fn a_salt_is_used_once_per_creator_and_terms() {
     let fx = setup(false);
-    fx.create(&fx.terms(false), &salt(&fx.env, 3));
+    let terms = fx.terms(false);
+    fx.create(&terms, &salt(&fx.env, 3));
     let msg = failure(|| {
-        fx.create(&fx.terms(false), &salt(&fx.env, 3));
+        fx.create(&terms, &salt(&fx.env, 3));
     });
     assert!(msg.contains("Error("), "{msg}");
     // another creator with the same salt gets other addresses
     let other = Address::generate(&fx.env);
-    assert_ne!(fx.f().predict(&other, &salt(&fx.env, 3)), fx.f().predict(&fx.creator, &salt(&fx.env, 3)));
+    let t = fx.terms(false);
+    assert_ne!(fx.f().predict(&other, &t, &salt(&fx.env, 3)), fx.f().predict(&fx.creator, &t, &salt(&fx.env, 3)));
 }
 
 /// An escrow created elsewhere (Trustless Work dApp, API, another app) naming given addresses.
@@ -246,7 +248,7 @@ fn attach_binds_an_escrow_created_elsewhere() {
         let fx = setup(mainnet);
         let terms = fx.terms(true);
         let s = salt(&fx.env, 9);
-        let (acc, rf) = fx.f().predict(&fx.creator, &s);
+        let (acc, rf) = fx.f().predict(&fx.creator, &terms, &s);
         let escrow = foreign_escrow(&fx, &acc, &rf, &terms);
         fx.signs(
             &fx.creator,
@@ -265,7 +267,7 @@ fn attach_refuses_an_escrow_that_names_someone_else() {
     let fx = setup(false);
     let terms = fx.terms(false);
     let s = salt(&fx.env, 4);
-    // the escrow names other addresses than predict(creator, s)
+    // the escrow names other addresses than predict(creator, terms, s)
     let escrow = foreign_escrow(&fx, &Address::generate(&fx.env), &Address::generate(&fx.env), &terms);
     fx.signs(&fx.creator, "attach", (fx.creator.clone(), escrow.clone(), terms.clone(), s.clone()).into_val(&fx.env));
     let msg = failure(|| {
@@ -273,7 +275,7 @@ fn attach_refuses_an_escrow_that_names_someone_else() {
     });
     assert!(msg.contains("Error(Contract, #100)"), "{msg}");
     // and another creator cannot attach to an escrow predicted for this one
-    let (acc, rf) = fx.f().predict(&fx.creator, &s);
+    let (acc, rf) = fx.f().predict(&fx.creator, &terms, &s);
     let escrow = foreign_escrow(&fx, &acc, &rf, &terms);
     let intruder = Address::generate(&fx.env);
     fx.signs(&intruder, "attach", (intruder.clone(), escrow.clone(), terms.clone(), s.clone()).into_val(&fx.env));
@@ -289,4 +291,64 @@ fn only_the_creator_signs_for_a_deal() {
     let terms = fx.terms(false);
     let s = salt(&fx.env, 5);
     assert!(fx.f().try_create_deal(&fx.creator, &terms, &s).is_err());
+}
+
+#[test]
+fn the_predicted_addresses_commit_to_the_terms() {
+    // an escrow funded for predict(creator, terms, salt) only binds under exactly those terms
+    let fx = setup(false);
+    let terms = fx.terms(false);
+    let s = salt(&fx.env, 6);
+    let (acc, rf) = fx.f().predict(&fx.creator, &terms, &s);
+    let escrow = foreign_escrow(&fx, &acc, &rf, &terms);
+    fx.env.mock_all_auths();
+    Tw::new(&fx.env, &escrow, &fx.lineage).fund(&fx.client, AMOUNT);
+    fx.env.set_auths(&[]);
+
+    let mut other = terms.clone();
+    let mut m = other.milestones.get(0).unwrap();
+    m.review_secs = 30; // a shorter window chosen after funding
+    other.milestones.set(0, m);
+    assert_ne!(fx.f().predict(&fx.creator, &other, &s), (acc.clone(), rf.clone()));
+    fx.signs(&fx.creator, "attach", (fx.creator.clone(), escrow.clone(), other.clone(), s.clone()).into_val(&fx.env));
+    let msg = failure(|| {
+        fx.f().attach(&fx.creator, &escrow, &other, &s);
+    });
+    assert!(msg.contains("Error(Contract, #100)"), "{msg}");
+
+    fx.signs(&fx.creator, "attach", (fx.creator.clone(), escrow.clone(), terms.clone(), s.clone()).into_val(&fx.env));
+    assert_eq!(fx.f().attach(&fx.creator, &escrow, &terms, &s).account, acc);
+}
+
+#[soroban_sdk::contract]
+pub struct NotAnEscrow;
+
+#[soroban_sdk::contractimpl]
+impl NotAnEscrow {
+    pub fn ping(_env: Env) {}
+}
+
+#[test]
+fn attach_needs_trustless_works_wasm() {
+    let fx = setup(false);
+    let terms = fx.terms(false);
+    let s = salt(&fx.env, 8);
+    let fake = fx.env.register(NotAnEscrow, ());
+    fx.signs(&fx.creator, "attach", (fx.creator.clone(), fake.clone(), terms.clone(), s.clone()).into_val(&fx.env));
+    assert_eq!(
+        fx.f().try_attach(&fx.creator, &fake, &terms, &s),
+        Err(Ok(soroban_sdk::Error::from_contract_error(crate::Error::NotTrustlessWork as u32)))
+    );
+    // nor the other build's escrow
+    let other_build = fx.env.register(tw::wasm(&Lineage::Mainnet), ());
+    fx.signs(
+        &fx.creator,
+        "attach",
+        (fx.creator.clone(), other_build.clone(), terms.clone(), s.clone()).into_val(&fx.env),
+    );
+    assert_eq!(
+        fx.f().try_attach(&fx.creator, &other_build, &terms, &s),
+        Err(Ok(soroban_sdk::Error::from_contract_error(crate::Error::NotTrustlessWork as u32)))
+    );
+    assert_eq!(fx.f().deal_count(), 0);
 }

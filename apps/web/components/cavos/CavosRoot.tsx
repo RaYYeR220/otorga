@@ -19,7 +19,7 @@ export function CavosRoot({ children }: { children: ReactNode }) {
         socialRecovery: true,
         deviceApproval: "enclave",
       }}
-      modal={{ appName: "Otorga", providers: ["google", "email"], theme: "light", primaryColor: "#111110", radius: 10 }}
+      modal={{ appName: "Otorga", providers: ["google", "email"], theme: "dark", primaryColor: "#ff5a32", backgroundColor: "#0e100e", radius: 2 }}
     >
       {children}
     </CavosProvider>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -8,8 +8,8 @@ import { getDict } from "@/lib/i18n/server";
 
 import "./globals.css";
 
-const sans = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
+const sans = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500"], variable: "--font-sans", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500"], variable: "--font-code", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDict();
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f6f6f3" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a0b0a" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { lang, t } = await getDict();

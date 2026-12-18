@@ -16,7 +16,9 @@ export default function Footer({ t }: { t: Dict }) {
         </p>
         <div className={s.footLinks}>
           <span>{t.footer.built}</span>
+          <Link href="/try">{t.nav.try}</Link>
           <Link href="/proof">{t.nav.proof}</Link>
+          <Link href="/studio">{t.nav.studio}</Link>
           <a href={REPO} target="_blank" rel="noreferrer">
             {t.footer.repo}
           </a>

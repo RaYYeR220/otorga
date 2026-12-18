@@ -53,12 +53,13 @@ export class OtorgaError extends Error {
 
 /**
  * The most specific contract error in a host diagnostic: the account's own `__check_auth` error
- * when authentication failed, otherwise the first `Error(Contract, #N)`.
+ * when authentication failed, otherwise the first `Error(Contract, #N)` (text) or
+ * `{"contract":N}` (simulation events, e.g. a constructor refusing inside `create_deal`).
  */
 export function contractErrorCode(text: string): number | undefined {
   const auth = text.match(/failed account authentication with error.{0,240}?(?:Error\(Contract, #|"contract":)(\d+)/s);
   if (auth) return Number(auth[1]);
-  const any = text.match(/Error\(Contract, #(\d+)\)/);
+  const any = text.match(/Error\(Contract, #(\d+)\)/) ?? text.match(/"error":\{"contract":(\d+)\}/);
   return any ? Number(any[1]) : undefined;
 }
 

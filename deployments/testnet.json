@@ -4,17 +4,17 @@
   "rpc": "https://soroban-testnet.stellar.org",
   "horizon": "https://horizon-testnet.stellar.org",
   "explorer": "https://stellar.expert/explorer/testnet",
-  "deployedAt": "2026-12-17T21:36:51.761Z",
+  "deployedAt": "2026-12-18T20:35:51.687Z",
   "deployer": "GCXQUYBRLQ6OAIIENVBJBHGVXTYOVWU6EZTYFQVXHVERAMLJZL7N3V2U",
   "release": {
-    "tag": "v0.1.0",
-    "url": "https://github.com/RaYYeR220/otorga/releases/tag/v0.1.0"
+    "tag": "v0.2.0",
+    "url": "https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0"
   },
-  "factory": "CBXD4YUHZK6Y336Z4QCHM36L5NBOCMJ26FSXZSSEZRWUKRGFXV3W5FYJ",
+  "factory": "CCQQG4OFD53AVPIEKRNCTK232NGABYPSN44DBIPFCW6XTFX4TTHL5YTR",
   "wasm": {
-    "account": "ddeb1422e2a1aaf37d530ea30e1a97ba37afb09d68a7ae329467bbec5ffbd7d0",
-    "referee": "e855adb13eb7bf9b06b9adf2ef0703d0a40621c0b54a92c4b4783ff8f310963d",
-    "factory": "95c1ff52be33c40b91356d51d59cc7361cd9f11ed630fe93a057e0e2dac20cef",
+    "account": "73cf1f5d90a4a773cc1e1cb8b20f329a1edadc1e082db4d2616263aa56db29be",
+    "referee": "8684b06f8e6937348a37b99a82e449a8c9a92b8ed78994db3888b3b0dc772990",
+    "factory": "5b45d074ba32e9f21cd1abfd13883c7848ef16d76441aefb52ae5a8a31569a77",
     "trustlessWorkEscrow": "5618791548edfc44074e4b79e5d1b29f5712ff98eead12d22fb4d7f04d4edbf2"
   },
   "lineage": {
@@ -36,6 +36,20 @@
       },
       "release": null,
       "deployedAt": "2026-12-17T20:54:41.340Z"
+    },
+    {
+      "factory": "CBXD4YUHZK6Y336Z4QCHM36L5NBOCMJ26FSXZSSEZRWUKRGFXV3W5FYJ",
+      "wasm": {
+        "account": "ddeb1422e2a1aaf37d530ea30e1a97ba37afb09d68a7ae329467bbec5ffbd7d0",
+        "referee": "e855adb13eb7bf9b06b9adf2ef0703d0a40621c0b54a92c4b4783ff8f310963d",
+        "factory": "95c1ff52be33c40b91356d51d59cc7361cd9f11ed630fe93a057e0e2dac20cef",
+        "trustlessWorkEscrow": "5618791548edfc44074e4b79e5d1b29f5712ff98eead12d22fb4d7f04d4edbf2"
+      },
+      "release": {
+        "tag": "v0.1.0",
+        "url": "https://github.com/RaYYeR220/otorga/releases/tag/v0.1.0"
+      },
+      "deployedAt": "2026-12-17T21:36:51.761Z"
     }
   ]
 }

@@ -33,7 +33,7 @@ describe.runIf(live)("testnet, live", () => {
       title: "Otorga SDK live test",
       provider: provider.signer!.publicKey,
       arbiter: keeper.signer!.publicKey,
-      milestones: [{ amount, reviewSecs: 20, deadline: Math.floor(Date.now() / 1000) + 3_600, settlement: { kind: "token" } }],
+      milestones: [{ amount, reviewSecs: 30, deadline: Math.floor(Date.now() / 1000) + 3_600, settlement: { kind: "token" } }],
     });
     note("createDeal", deal);
     note("fund", await client.fund(deal, amount));
@@ -44,7 +44,7 @@ describe.runIf(live)("testnet, live", () => {
     expect(await keeper.due(deal.account)).toEqual([]);
 
     const { milestones } = await keeper.getDeal(deal.account);
-    const wait = milestones[0].state.submittedAt + 20 - Math.floor(Date.now() / 1000) + 7;
+    const wait = milestones[0].state.submittedAt + 30 - Math.floor(Date.now() / 1000) + 7;
     if (wait > 0) await new Promise((r) => setTimeout(r, wait * 1000));
     expect(await keeper.due(deal.account)).toEqual([{ i: 0, action: "Release" }]);
 

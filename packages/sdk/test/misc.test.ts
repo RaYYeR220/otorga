@@ -33,6 +33,7 @@ describe("errors", () => {
     const events = `[{"data":["failed account authentication with error"},{"address":"C…"},{"error":{"contract":117}}]}]`;
     expect(contractErrorCode(events)).toBe(117);
     expect(contractErrorCode("HostError: Error(Contract, #32)")).toBe(32);
+    expect(contractErrorCode('[{"topics":[{"error":{"contract":122}}]}]')).toBe(122);
     expect(contractErrorCode("nothing here")).toBeUndefined();
   });
 });

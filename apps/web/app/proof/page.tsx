@@ -16,6 +16,7 @@ const PATHS: ClausePath[] = ["review", "deadline", "local", "refusal", "setup"];
 export default async function ProofPage() {
   const { t } = await getDict();
   const tests = testCounts();
+  const live = site.numbers?.live?.testnet ?? null;
   const tot = site.census?.totals;
   const stalled = tot?.stalled_excluding_test_like ?? tot?.stalled;
 
@@ -24,6 +25,26 @@ export default async function ProofPage() {
       <header className={s.head}>
         <h1 className={s.title}>{t.proof.title}</h1>
         <p className="lede">{t.proof.lede}</p>
+        {live && (
+          <dl className={s.sum}>
+            {(
+              [
+                [Object.values(live.runs).reduce((a, b) => a + b, 0), t.proofStrip.runs],
+                [live.transactions, t.proofStrip.txs],
+                [live.nativeReleases, t.proofStrip.native],
+                [live.deadlineRefunds, t.proofStrip.deadline],
+                [live.localSettlements, t.proofStrip.local],
+                [live.refusalsRecorded, t.proofStrip.refusals],
+                [site.numbers?.tests?.total ?? tests.total, t.proofStrip.tests],
+              ] as const
+            ).map(([v, label]) => (
+              <div key={label}>
+                <dd>{v}</dd>
+                <dt>{label}</dt>
+              </div>
+            ))}
+          </dl>
+        )}
       </header>
 
       <section className={s.block}>
@@ -148,7 +169,7 @@ export default async function ProofPage() {
       </section>
 
       {tot && stalled && (
-        <section className={s.block}>
+        <section className={s.block} id="census">
           <h2>{t.proof.census}</h2>
           <dl className={s.kv}>
             <dt>{t.census.all}</dt>
@@ -157,7 +178,7 @@ export default async function ProofPage() {
             <dd>{String(tot.funded_ever ?? "—")}</dd>
             <dt>{t.census.stalled}</dt>
             <dd>
-              {String(stalled.count ?? "—")} · {String(stalled.usdc_held ?? "—")} USDC
+              {String(stalled.count ?? "—")} · {Number(stalled.usdc_held ?? 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} USDC
             </dd>
             <dt>{t.census.delivered}</dt>
             <dd>{String(stalled.delivered_but_unpaid_any_approval_state ?? "—")}</dd>

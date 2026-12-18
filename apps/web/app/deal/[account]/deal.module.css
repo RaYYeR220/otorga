@@ -4,8 +4,9 @@
   gap: 12px;
 }
 .title {
-  font-size: clamp(30px, 4.4vw, 48px);
-  max-width: 24ch;
+  font-size: clamp(32px, 4.4vw, 56px);
+  letter-spacing: -0.04em;
+  max-width: 26ch;
 }
 .meta {
   display: flex;
@@ -31,8 +32,9 @@
   gap: 12px;
   padding: 14px 18px;
   border-radius: var(--radius-l);
+  border: 1px solid rgba(255, 90, 50, 0.45);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   margin-bottom: 12px;
 }
 .err {
@@ -176,7 +178,7 @@
   margin: 8px 0 24px;
   padding: 20px;
   border-radius: var(--radius-l);
-  border: 1px solid var(--ink);
+  border: 1px solid rgba(255, 90, 50, 0.5);
   background: var(--surface);
   display: grid;
   gap: 14px;

@@ -221,7 +221,7 @@ function Studio({ t, usdcIssuer, factory, explorer, demoArbiter }: StudioProps) 
         <h2>{t.form}</h2>
         <label className={s.field}>
           <span>{t.dealTitle}</span>
-          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Logo for Café Valparaíso" />
+          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Online menu in ES/EN/TR" />
         </label>
         <label className={s.field}>
           <span>{t.providerAddr}</span>

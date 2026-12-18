@@ -46,7 +46,21 @@ async function post<T>(url: string, body: unknown): Promise<T> {
   return j as T;
 }
 
-export default function TryClient({ t, explorer, twFee, configured }: { t: TryText; explorer: string; twFee?: string; configured: boolean }) {
+export default function TryClient({
+  t,
+  explorer,
+  twFee,
+  configured,
+  pick,
+  autostart,
+}: {
+  t: TryText;
+  explorer: string;
+  twFee?: string;
+  configured: boolean;
+  pick?: Scenario;
+  autostart?: boolean;
+}) {
   const [run, setRun] = useState<Run | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +69,19 @@ export default function TryClient({ t, explorer, twFee, configured }: { t: TryTe
   const logEnd = useRef<HTMLLIElement | null>(null);
   const panel = useRef<HTMLElement | null>(null);
   const now = useNow(run?.deal.now);
+
+  // deep links: /try?s=quiet|pesos|never (&start=1 starts it once per tab)
+  useEffect(() => {
+    if (!pick) return;
+    const card = document.getElementById(`scenario-${pick}`);
+    card?.scrollIntoView({ block: "center" });
+    card?.querySelector("button")?.focus({ preventScroll: true });
+    const key = `otorga-autostart-${pick}`;
+    if (autostart && configured && !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      void start(pick);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addSteps = useCallback((steps: Step[], deal?: DealJson) => {
     setRun((r) => (r ? { ...r, steps: [...r.steps, ...steps], deal: deal ?? r.deal } : r));
@@ -179,10 +206,13 @@ export default function TryClient({ t, explorer, twFee, configured }: { t: TryTe
 
       <section aria-label={t.pick} className={s.pick} data-compact={run || busy === "start" ? "" : undefined}>
         {scenarios.map((sc) => (
-          <article key={sc.id} className={s.card} data-active={run?.scenario === sc.id || undefined}>
+          <article key={sc.id} id={`scenario-${sc.id}`} className={s.card} data-active={run?.scenario === sc.id || (!run && pick === sc.id) || undefined}>
             <h2>{sc.name}</h2>
             <p>{sc.body}</p>
             <p className={`mono ${s.spec}`}>{sc.spec}</p>
+            <a className={s.deep} href={`/try?s=${sc.id}`}>
+              /try?s={sc.id}
+            </a>
             <button
               type="button"
               className={`btn ${run?.scenario === sc.id ? "" : "btnPrimary"}`}

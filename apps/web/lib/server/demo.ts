@@ -22,9 +22,9 @@ const TOKEN_AMOUNT = 1_0000000n; // 1 USDC
 const LOCAL = { currency: "MXN", amount: 20_0000000n }; // MX$20.00
 
 const TITLES: Record<Scenario, string> = {
-  quiet: "Logo for Café Valparaíso (Otorga demo)",
-  pesos: "Menu translation priced in pesos (Otorga demo)",
-  never: "Landing page due in 90 seconds (Otorga demo)",
+  quiet: "Online menu in ES/EN/TR — café in Valparaíso ↔ developer in İzmir (Example deal)",
+  pesos: "Menu translation priced in Mexican pesos — taquería in Oaxaca ↔ translator in İzmir (Example deal)",
+  never: "Booking page due in 90 seconds — café in Valparaíso ↔ developer in Bogotá (Example deal)",
 };
 
 const now = () => Math.floor(Date.now() / 1000);

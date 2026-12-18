@@ -16,6 +16,8 @@ export type Action = "deliver" | "approve" | "object" | "rule" | "fire" | "early
 export const ACTIONS: Action[] = ["deliver", "approve", "object", "rule", "fire", "early"];
 
 export const REVIEW_SECS = 60;
+/** Every demo milestone carries a deadline, so a run nobody finishes refunds the client. */
+export const ABANDON_SECS = 600;
 const LEDGER_SLACK = 7;
 export const DEADLINE_SECS = 90;
 const TOKEN_AMOUNT = 1_0000000n; // 1 USDC
@@ -71,7 +73,7 @@ export async function start(scenario: Scenario): Promise<{ account: string; step
 
   const steps: Step[] = [];
   const deal = await send("client", async (o) => {
-    if (scenario === "never") milestone.deadline = now() + DEADLINE_SECS;
+    milestone.deadline = now() + (scenario === "never" ? DEADLINE_SECS : ABANDON_SECS);
     return o.createDeal({ title: TITLES[scenario], provider: parties.provider, arbiter: parties.arbiter, milestones: [milestone] });
   });
   steps.push(step("created", "client", deal, { data: { escrow: deal.escrow, account: deal.account, referee: deal.referee } }));

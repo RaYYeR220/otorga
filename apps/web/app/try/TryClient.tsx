@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Addr from "@/components/Addr";
 import { useNow } from "@/components/useNow";
 import { clock as fmtClock, rate, short, units } from "@/lib/format";
-import type { Dict } from "@/lib/i18n";
+import { type Dict, fmt } from "@/lib/i18n";
 import { type MState, TONE, milestoneState } from "@/lib/status";
 import { stepSentence } from "@/lib/steps";
 import type { DealJson, Step } from "@/lib/types";
@@ -254,7 +254,7 @@ export default function TryClient({
             </div>
 
             <div className={s.clock} data-state={state}>
-              {clock && !done && state !== "disputed" ? (
+              {clock && !done && state !== "disputed" && (clock.kind === "review" || run.scenario === "never" || state === "overdue") ? (
                 <>
                   <div className={s.clockRow}>
                     <span>{clock.kind === "review" ? t.clockReview : t.clockDeadline}</span>
@@ -304,7 +304,7 @@ export default function TryClient({
               {state === "waiting" && run.scenario !== "never" && (
                 <Action label={t.deliver} hint={t.deliverHint} primary onClick={() => act("deliver")} busy={busy === "deliver"} disabled={!!busy} id="deliver" />
               )}
-              {(state === "waiting" || state === "overdue") && run.scenario === "never" && (
+              {(state === "overdue" || (state === "waiting" && run.scenario === "never")) && (
                 <>
                   <Action
                     label={t.refund}
@@ -316,7 +316,9 @@ export default function TryClient({
                     id="fire"
                     note={!ready && left > 0 ? fmtClock(left) : undefined}
                   />
-                  <Action label={t.earlyRefund} hint={t.earlyHint} onClick={() => act("early")} busy={busy === "early"} disabled={!!busy || left <= 0} id="early" />
+                  {run.scenario === "never" && (
+                    <Action label={t.earlyRefund} hint={t.earlyHint} onClick={() => act("early")} busy={busy === "early"} disabled={!!busy || left <= 0} id="early" />
+                  )}
                 </>
               )}
               {(state === "review" || state === "silent") && (
@@ -369,6 +371,11 @@ export default function TryClient({
                     {t.again}
                   </button>
                 </div>
+              )}
+              {run.scenario !== "never" && m.deadline > 0 && !m.state.submittedAt && !done && state !== "overdue" && (
+                <p className={s.safety} data-testid="abandon">
+                  {fmt(t.abandon, { time: new Date(m.deadline * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }) })}
+                </p>
               )}
               {busy && busy !== "start" && (
                 <p className={s.sending} role="status">

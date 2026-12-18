@@ -185,6 +185,7 @@ export const es: Dict = {
     clockDeadline: "Fecha límite",
     clockPassed: "vencido",
     noWallet: "Sin wallet ni registro. Las llaves de demo firman en el servidor; las llaves y el código son públicos.",
+    abandon: "Si nadie entrega antes de las {time}, la cláusula de fecha límite reembolsa al cliente.",
   },
   steps: {
     created: "El cliente creó el trato: un escrow de Trustless Work desde su propio wasm, su cuenta Otorga y su referee, en una transacción.",

@@ -184,6 +184,7 @@ export const en = {
     clockDeadline: "Deadline",
     clockPassed: "passed",
     noWallet: "No wallet, no sign-up. Demo keys sign on the server; the keys and the code are public.",
+    abandon: "If nobody delivers by {time}, the deadline clause refunds the client.",
   },
   steps: {
     created: "Client created the deal: a Trustless Work escrow from Trustless Work's own wasm, its Otorga account and its referee, in one transaction.",

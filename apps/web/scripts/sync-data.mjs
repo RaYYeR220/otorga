@@ -37,6 +37,7 @@ for (const pkg of existsSync(path.join(root, "packages")) ? readdirSync(path.joi
 }
 
 const census = readJson(path.join(root, "results", "census.json"));
+const numbers = readJson(path.join(root, "results", "numbers.json"));
 const rootPkg = readJson(path.join(root, "package.json"));
 
 const data = {
@@ -58,6 +59,7 @@ const data = {
           .sort((a, b) => (b.days ?? 0) - (a.days ?? 0)),
       }
     : null,
+  numbers,
   tests,
   verify: Boolean(rootPkg?.scripts?.verify),
 };

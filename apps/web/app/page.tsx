@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import Hero from "@/components/hero/Hero";
-import { REPO, deployment, proofCounts, site, testCounts } from "@/lib/data";
+import { REPO, deployment, heroTxs, proofCounts, site, testCounts } from "@/lib/data";
+import { fmt } from "@/lib/i18n";
 import { getDict } from "@/lib/i18n/server";
 
 import s from "./home.module.css";
@@ -10,37 +11,41 @@ const SAMPLE = `import { Otorga, keypairSigner } from "@otorga/sdk";
 
 const otorga = new Otorga({ network: "testnet", signer: keypairSigner(secret) });
 
-// one transaction: a Trustless Work escrow from Trustless Work's own wasm,
-// its Otorga account and its referee
+// one transaction: a Trustless Work escrow from Trustless Work's
+// own wasm, its Otorga account and its referee
 const deal = await otorga.createDeal({
-  title: "Logo for Café Valparaíso",
+  title: "Online menu in ES/EN/TR",
   provider: "G…",
   arbiter: "G…",
   milestones: [
-    { amount: 100_0000000n, reviewSecs: 3 * 86_400, deadline: 0, settlement: { kind: "token" } },
+    { amount: 100_0000000n, reviewSecs: 3 * 86_400, deadline: 0,
+      settlement: { kind: "token" } },
     { amount: 30_0000000n, reviewSecs: 3 * 86_400, deadline: 0,
       settlement: { kind: "local", currency: "MXN", amount: 500_0000000n } },
   ],
 });
 await otorga.fund(deal, 130_0000000n);
 
-// three days of silence later, anyone, holding no role:
-await keeper.fireNative(deal, 0); // Trustless Work approve_milestone + release_milestone_funds
-await keeper.fire(deal, 1);       // MX$500 at the live Reflector rate, the rest back`;
+// 72 hours of silence later, anyone, holding no role:
+await keeper.fireNative(deal, 0); // TW approve_milestone + release_milestone_funds
+await keeper.fire(deal, 1);       // MX$500 at the live Reflector rate`;
 
-const num = (v: unknown, digits = 0) =>
+const n = (v: unknown, digits = 0) =>
   typeof v === "number" || (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v)))
     ? Number(v).toLocaleString("en-US", { maximumFractionDigits: digits })
     : undefined;
 
 export default async function Home() {
-  const { t } = await getDict();
+  const { lang, t } = await getDict();
   const dep = deployment("testnet");
   const counts = proofCounts("testnet");
-  const tests = testCounts();
-  const census = site.census;
-  const tot = census?.totals;
-  const stalled = tot?.stalled_excluding_test_like ?? tot?.stalled;
+  const tests = site.numbers?.tests?.total ?? testCounts().total;
+  const live = site.numbers?.live?.testnet ?? null;
+  const cen = site.numbers?.census;
+  const stalled = cen?.stalledNonTest;
+  const snapDate = cen ? new Date(cen.snapshot.at).toISOString().slice(0, 16).replace("T", " ") : "";
+  const num = (v: number, d = 0) => (lang === "es" ? v.toLocaleString("es-ES", { maximumFractionDigits: d }) : v.toLocaleString("en-US", { maximumFractionDigits: d }));
+
   const clauses = [
     { key: "review", c: t.how.review, fns: ["submit", "approve_milestone", "release_milestone_funds", "__check_auth"] },
     { key: "deadline", c: t.how.deadline, fns: ["expire", "dispute_milestone", "resolve_milestone_dispute"] },
@@ -54,23 +59,103 @@ export default async function Home() {
     [t.dropin.disputeResolver, t.dropin.referee],
     [t.dropin.receiver, t.dropin.receiverHolder],
   ];
+  const strip = live
+    ? [
+        [Object.values(live.runs).reduce((a, b) => a + b, 0), t.proofStrip.runs],
+        [live.transactions, t.proofStrip.txs],
+        [live.nativeReleases, t.proofStrip.native],
+        [live.deadlineRefunds, t.proofStrip.deadline],
+        [live.localSettlements, t.proofStrip.local],
+        [live.refusalsRecorded, t.proofStrip.refusals],
+        [tests, t.proofStrip.tests],
+      ]
+    : [
+        [counts.runs, t.proofStrip.runs],
+        [counts.txs, t.proofStrip.txs],
+        [`${counts.clauses}/3`, t.proofStrip.clauses],
+        [counts.refusals, t.proofStrip.refusals],
+        [tests, t.proofStrip.tests],
+      ];
 
   return (
     <>
-      <Hero t={t} />
+      <Hero t={t.hero} tx={heroTxs()} />
+
+      {cen && stalled && (
+        <section className={`section ${s.census}`} id="census">
+          <div className="wrap">
+            <p className="eyebrow">Stellar mainnet · Trustless Work</p>
+            <h2 className={s.big}>
+              {fmt(t.census.headline, { count: "\u0001", usdc: "\u0002", days: "\u0003" })
+                .split(/([\u0001-\u0003])/)
+                .map((part, i) =>
+                  part === "\u0001" ? (
+                    <em key={i}>{stalled.count}</em>
+                  ) : part === "\u0002" ? (
+                    <em key={i}>{num(stalled.usdc, 2)}</em>
+                  ) : part === "\u0003" ? (
+                    <em key={i}>{num(Math.floor(stalled.daysSinceLastActivity.median))}</em>
+                  ) : (
+                    part
+                  ),
+                )}
+            </h2>
+            <p className={s.second}>{fmt(t.census.second, { delivered: stalled.deliveredButUnpaid, disputes: stalled.openDisputes })}</p>
+            <p className={s.cite}>
+              {fmt(t.census.cite, { escrows: num(cen.escrows), ledger: cen.snapshot.ledger, date: snapDate })}{" "}
+              <a href={`${REPO}/blob/main/census/README.md`} target="_blank" rel="noreferrer">
+                {t.census.method} ↗
+              </a>{" "}
+              <Link href="/proof#census">{t.census.proofLink} →</Link>
+            </p>
+            {site.census && site.census.stalled.length > 0 && (
+              <div className={`scrollX ${s.rows}`}>
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>{t.census.contract}</th>
+                      <th>{t.census.days}</th>
+                      <th>{t.census.heldCol}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {site.census.stalled
+                      .filter((r) => !r.testLike)
+                      .slice(0, 6)
+                      .map((r) => (
+                        <tr key={r.contract}>
+                          <td>
+                            <a className="mono" href={`https://stellar.expert/explorer/public/contract/${r.contract}`} target="_blank" rel="noreferrer">
+                              {r.contract.slice(0, 8)}…{r.contract.slice(-4)}
+                            </a>{" "}
+                            <span className={s.muted}>{r.version}</span>
+                          </td>
+                          <td className="mono">{n(r.days, 1)}</td>
+                          <td className="mono">
+                            {n(r.held, 2)} / {n(r.amount, 2)}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <section id="how" className="section">
         <div className="wrap">
           <div className={s.head}>
+            <p className="eyebrow">{t.nav.how}</p>
             <h2 className={s.h2}>{t.how.title}</h2>
             <p className="lede">{t.how.lede}</p>
           </div>
           <ol className={s.clauses}>
-            {clauses.map(({ key, c, fns }, n) => (
+            {clauses.map(({ key, c, fns }, i) => (
               <li key={key} className={s.clause}>
-                <span className={s.num}>0{n + 1}</span>
+                <span className={s.num}>0{i + 1} · {c.name}</span>
                 <h3>{c.verb}</h3>
-                <p className={s.clauseName}>{c.name}</p>
                 <p>{c.body}</p>
                 <p className={s.fns}>
                   {fns.map((f) => (
@@ -87,6 +172,7 @@ export default async function Home() {
       <section className="section">
         <div className={`wrap ${s.split}`}>
           <div className={s.stack}>
+            <p className="eyebrow">Drop-in</p>
             <h2 className={s.h2}>{t.dropin.title}</h2>
             <p className="lede">{t.dropin.lede}</p>
             <table className="table">
@@ -100,7 +186,7 @@ export default async function Home() {
                 {roles.map(([r, h]) => (
                   <tr key={r}>
                     <td>{r}</td>
-                    <td>{h}</td>
+                    <td className={h === t.dropin.receiverHolder ? undefined : s.holder}>{h}</td>
                   </tr>
                 ))}
               </tbody>
@@ -118,125 +204,38 @@ export default async function Home() {
         </div>
       </section>
 
-      {tot && stalled && (
-        <section className="section" id="census">
-          <div className="wrap">
-            <div className={s.head}>
-              <p className="eyebrow">Stellar mainnet</p>
-              <h2 className={s.h2}>{t.census.title}</h2>
-              <p className="lede">{t.census.lede}</p>
-            </div>
-            <dl className={s.figures}>
-              {num(tot.all_escrows) && (
-                <div>
-                  <dd>{num(tot.all_escrows)}</dd>
-                  <dt>{t.census.all}</dt>
-                </div>
-              )}
-              {num(stalled.count) && (
-                <div>
-                  <dd>{num(stalled.count)}</dd>
-                  <dt>{t.census.stalled}</dt>
-                </div>
-              )}
-              {num(stalled.usdc_held) && (
-                <div>
-                  <dd>{num(stalled.usdc_held, 2)}</dd>
-                  <dt>{t.census.held}</dt>
-                </div>
-              )}
-              {num(stalled.days_since_last_activity?.median) && (
-                <div>
-                  <dd>{num(stalled.days_since_last_activity?.median, 1)}</dd>
-                  <dt>{t.census.median}</dt>
-                </div>
-              )}
-              {num(stalled.delivered_but_unpaid_any_approval_state) && (
-                <div>
-                  <dd>{num(stalled.delivered_but_unpaid_any_approval_state)}</dd>
-                  <dt>{t.census.delivered}</dt>
-                </div>
-              )}
-            </dl>
-            {census.stalled.length > 0 && (
-              <div className="scrollX">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>{t.census.contract}</th>
-                      <th>{t.census.days}</th>
-                      <th>{t.census.heldCol}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {census.stalled
-                      .filter((r) => !r.testLike)
-                      .slice(0, 8)
-                      .map((r) => (
-                        <tr key={r.contract}>
-                          <td>
-                            <a className="mono" href={`https://stellar.expert/explorer/public/contract/${r.contract}`} target="_blank" rel="noreferrer">
-                              {r.contract.slice(0, 8)}…{r.contract.slice(-4)}
-                            </a>{" "}
-                            <span className={s.muted}>{r.version}</span>
-                          </td>
-                          <td className="mono">{num(r.days, 1)}</td>
-                          <td className="mono">
-                            {num(r.held, 2)} / {num(r.amount, 2)}
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <p className={s.small}>
-              {t.census.note}{" "}
-              <a href={`${REPO}/blob/main/census/README.md`} target="_blank" rel="noreferrer">
-                {t.census.method} →
-              </a>
-            </p>
-          </div>
-        </section>
-      )}
-
       <section className="section">
         <div className="wrap">
           <div className={s.proofHead}>
-            <h2 className={s.h2}>{t.proofStrip.title}</h2>
-            <Link href="/proof">{t.proofStrip.more} →</Link>
+            <div className={s.stack}>
+              <p className="eyebrow">Stellar testnet</p>
+              <h2 className={s.h2}>{t.proofStrip.title}</h2>
+              <p className="lede">{t.proofStrip.lede}</p>
+            </div>
+            <Link href="/proof" className="btn">
+              {t.proofStrip.more} →
+            </Link>
           </div>
           <dl className={s.strip}>
-            <div>
-              <dd>{counts.runs}</dd>
-              <dt>{t.proofStrip.runs}</dt>
-            </div>
-            <div>
-              <dd>{counts.txs}</dd>
-              <dt>{t.proofStrip.txs}</dt>
-            </div>
-            <div>
-              <dd>{counts.clauses}/3</dd>
-              <dt>{t.proofStrip.clauses}</dt>
-            </div>
-            <div>
-              <dd>{counts.refusals}</dd>
-              <dt>{t.proofStrip.refusals}</dt>
-            </div>
-            <div>
-              <dd>{tests.total}</dd>
-              <dt>{t.proofStrip.tests}</dt>
-            </div>
+            {strip.map(([v, label]) => (
+              <div key={String(label)}>
+                <dd>{v}</dd>
+                <dt>{label}</dt>
+              </div>
+            ))}
           </dl>
         </div>
       </section>
 
       <section className="section">
         <div className="wrap">
-          <h2 className={s.h2}>{t.limits.title}</h2>
+          <p className="eyebrow">{t.limits.title}</p>
           <ul className={s.limits}>
-            {t.limits.items.map((x) => (
-              <li key={x}>{x}</li>
+            {t.limits.items.map((x, i) => (
+              <li key={x}>
+                <span className={s.num}>0{i + 1}</span>
+                {x}
+              </li>
             ))}
           </ul>
         </div>

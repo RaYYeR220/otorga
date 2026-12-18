@@ -47,3 +47,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r build
       - run: pnpm -r test
+      - name: Docs match the data (pnpm run docs)
+        run: node scripts/render-docs.mjs --check

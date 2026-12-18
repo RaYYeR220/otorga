@@ -8,7 +8,8 @@
     "test": "pnpm -r test",
     "keeper": "otorga-keeper",
     "verify": "node scripts/verify-onchain.mjs",
-    "numbers": "node scripts/render-numbers.mjs"
+    "numbers": "node scripts/render-numbers.mjs",
+    "docs": "node scripts/render-docs.mjs"
   },
   "devDependencies": {
     "@otorga/keeper": "workspace:*",

@@ -15,7 +15,7 @@ export const es: Dict = {
     lede: "Otorga es una cuenta que nombras en los roles de un escrow de Trustless Work. Solo aprueba cuando el plazo de revisión pasó en silencio. Cualquier llamada anterior se rechaza en la cadena.",
     try: "Pruébalo, sin wallet",
     code: "Ver el código",
-    running: "En Stellar testnet · Trustless Work · Reflector",
+    running: "En Stellar mainnet · Trustless Work · Reflector · demo en testnet",
     figure: "Animación del trato de ejemplo: un keeper llama al escrow de Trustless Work; la cuenta Otorga rechaza antes de 72 horas de silencio y permite la liberación después.",
     keeper: "keeper",
     keeperSub: "cualquiera · sin llaves",

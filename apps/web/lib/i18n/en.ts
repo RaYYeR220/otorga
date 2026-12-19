@@ -14,7 +14,7 @@ export const en = {
     lede: "Otorga is an account you name in a Trustless Work escrow’s roles. It approves only once the review window has passed in silence. Any earlier call is refused on-chain.",
     try: "Try it — no wallet",
     code: "Read the code",
-    running: "Running on Stellar testnet · Trustless Work · Reflector",
+    running: "Live on Stellar mainnet · Trustless Work · Reflector · demo on testnet",
     figure: "Animation of the example deal: a keeper calls the Trustless Work escrow; the Otorga account refuses before 72 hours of silence and allows the release after.",
     keeper: "keeper",
     keeperSub: "anyone · holds no keys",

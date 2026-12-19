@@ -1,0 +1,46 @@
+name: sep55-match
+
+# Ask stellar.expert to verify a release's wasms (SEP-55) once they are installed on-chain. The
+# release run already sends this request at build time; send it again after a deployment.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v0.2.0
+        required: true
+        type: string
+      run_id:
+        description: The release workflow run that built and attested the wasms
+        required: true
+        type: string
+      network:
+        description: public or testnet
+        required: true
+        default: public
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send a validation request per wasm
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          RUN_ID: ${{ inputs.run_id }}
+          NETWORK: ${{ inputs.network }}
+        run: |
+          COMMIT=$(gh api "repos/${REPO}/commits/${TAG}" --jq .sha)
+          gh release download "${TAG}" -R "${REPO}" -p SHA256SUMS
+          while read -r HASH FILE; do
+            PKG=$(echo "${FILE%_v*}" | tr '_' '-')
+            echo "${PKG} ${HASH}"
+            curl -sS -X POST "https://api.stellar.expert/explorer/${NETWORK}/contract-validation/match" \
+              -H "Content-Type: application/json" --max-time 20 \
+              -d "{\"repository\":\"https://github.com/${REPO}\",\"commitHash\":\"${COMMIT}\",\"jobId\":\"build\",\"runId\":\"${RUN_ID}\",\"contractHash\":\"${HASH}\",\"relativePath\":\"contracts\",\"packageName\":\"${PKG}\"}"
+            echo
+          done < SHA256SUMS

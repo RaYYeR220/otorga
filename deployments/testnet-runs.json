@@ -1229,6 +1229,152 @@
           }
         }
       ]
+    },
+    {
+      "ranAt": "2026-12-19T12:01:02.524Z",
+      "factory": "CCQQG4OFD53AVPIEKRNCTK232NGABYPSN44DBIPFCW6XTFX4TTHL5YTR",
+      "release": "v0.2.0",
+      "parties": {
+        "client": "GALYIKLNID7EQFV2KGYRJUDYSISDZYO4SACONWFB4SFEV2TMX5K7P6KB",
+        "provider": "GATGH5QIUVQMHYA54UMW2UVDD5WWPF3DTAENX6TNKXSN4P2ECJBGXO4X",
+        "arbiter": "GDQ3XTB2HZ6ID2JAZ7ODBXPC3RWYLL363JPFGMARSLNNLVEL74L4FI7Q",
+        "keeper": "GDFPUGQMBXWFSGQISRTCAFA5UD4V653ZKVUN4RHMPJYI7BYSZKNMIDVH"
+      },
+      "deal": {
+        "account": "CA2SRZ2JYSEOPPL6QHV5TDJFEOADFIGAWCBYDSIHNP4IWLIENH5RNPRW",
+        "referee": "CCKQRLJS7Q2UE5V7TYPA7CYNMVJ7PU4XFIZPKWTJOI6PLJGSWGZ5GEU4",
+        "escrow": "CAMSGIBD3SHSRKRKVDYXJK4VHYUAZMJIQBZMZYAUA34L47EG63BLT3WL"
+      },
+      "steps": [
+        {
+          "clause": "setup",
+          "step": "factory.create_deal: Trustless Work escrow + account + referee, 3 milestones",
+          "ok": true,
+          "hash": "f05f18178c4821681a25f82ffb72cd0c28ff3fb60071976f129c086d83540c39",
+          "link": "https://stellar.expert/explorer/testnet/tx/f05f18178c4821681a25f82ffb72cd0c28ff3fb60071976f129c086d83540c39",
+          "deal": {
+            "account": "CA2SRZ2JYSEOPPL6QHV5TDJFEOADFIGAWCBYDSIHNP4IWLIENH5RNPRW",
+            "referee": "CCKQRLJS7Q2UE5V7TYPA7CYNMVJ7PU4XFIZPKWTJOI6PLJGSWGZ5GEU4",
+            "escrow": "CAMSGIBD3SHSRKRKVDYXJK4VHYUAZMJIQBZMZYAUA34L47EG63BLT3WL"
+          }
+        },
+        {
+          "clause": "setup",
+          "step": "trustless-work.fund_escrow 0.32 USDC (client)",
+          "ok": true,
+          "hash": "96fb99ceffaec807675996ab889bb8694886d3070ad1798492fd1d3c13498f92",
+          "link": "https://stellar.expert/explorer/testnet/tx/96fb99ceffaec807675996ab889bb8694886d3070ad1798492fd1d3c13498f92"
+        },
+        {
+          "clause": "setup",
+          "step": "account.submit(0) (provider)",
+          "ok": true,
+          "hash": "1c85ec994e70bcbdd7eb8410f57f577e181770325d5203c3ac4178c41f7acefa",
+          "link": "https://stellar.expert/explorer/testnet/tx/1c85ec994e70bcbdd7eb8410f57f577e181770325d5203c3ac4178c41f7acefa"
+        },
+        {
+          "clause": "setup",
+          "step": "account.submit(2) (provider)",
+          "ok": true,
+          "hash": "c3ea0cf8468d3e1622aca579cc39f559df1b86d5a7e6cd9c7c284bc5f99c52c2",
+          "link": "https://stellar.expert/explorer/testnet/tx/c3ea0cf8468d3e1622aca579cc39f559df1b86d5a7e6cd9c7c284bc5f99c52c2"
+        },
+        {
+          "clause": "refusal",
+          "step": "keeper -> TW approve_milestone(0) inside the review window (refused)",
+          "ok": false,
+          "hash": "7edcc39ff592b731bada3c6dc9b41672e94c61d829b26616d0f7e059c9799172",
+          "link": "https://stellar.expert/explorer/testnet/tx/7edcc39ff592b731bada3c6dc9b41672e94c61d829b26616d0f7e059c9799172",
+          "error": "account error #105"
+        },
+        {
+          "clause": "silence",
+          "step": "keeper -> TW approve_milestone(0), Proof::Rule",
+          "ok": true,
+          "hash": "4907fa512299398e278f050befe81ca51a2a9802aaa4b3993399b2ba5c8924a9",
+          "link": "https://stellar.expert/explorer/testnet/tx/4907fa512299398e278f050befe81ca51a2a9802aaa4b3993399b2ba5c8924a9"
+        },
+        {
+          "clause": "silence",
+          "step": "keeper -> TW release_milestone_funds(0), Proof::Rule",
+          "ok": true,
+          "hash": "0a1cf74b6ec0423458f0723d8c81ec9c45d4181443853c13dd2d8ef82d546c1a",
+          "link": "https://stellar.expert/explorer/testnet/tx/0a1cf74b6ec0423458f0723d8c81ec9c45d4181443853c13dd2d8ef82d546c1a",
+          "expect": [
+            {
+              "account": "GATGH5QIUVQMHYA54UMW2UVDD5WWPF3DTAENX6TNKXSN4P2ECJBGXO4X",
+              "delta": "997000"
+            }
+          ],
+          "observed": {
+            "provider": "997000"
+          }
+        },
+        {
+          "clause": "local",
+          "step": "account.fire(2): 0.5 BRL at the Reflector rate",
+          "ok": true,
+          "hash": "d6adb599109190b415dffc1f996dfc2f4cd158cd99e7459d52d0528bb98379c3",
+          "link": "https://stellar.expert/explorer/testnet/tx/d6adb599109190b415dffc1f996dfc2f4cd158cd99e7459d52d0528bb98379c3",
+          "reflector": {
+            "price": "17630001351286",
+            "timestamp": 1797681300
+          },
+          "expect": [
+            {
+              "account": "GATGH5QIUVQMHYA54UMW2UVDD5WWPF3DTAENX6TNKXSN4P2ECJBGXO4X",
+              "delta": "881500"
+            },
+            {
+              "account": "GALYIKLNID7EQFV2KGYRJUDYSISDZYO4SACONWFB4SFEV2TMX5K7P6KB",
+              "delta": "314900"
+            }
+          ]
+        },
+        {
+          "clause": "deadline",
+          "step": "keeper -> TW dispute_milestone(1) after the deadline, Proof::Rule",
+          "ok": true,
+          "hash": "aca9f8068e0a4ee38cb46c1a36c5180a56dd0865c50a432b415a05c4a4e921ec",
+          "link": "https://stellar.expert/explorer/testnet/tx/aca9f8068e0a4ee38cb46c1a36c5180a56dd0865c50a432b415a05c4a4e921ec"
+        },
+        {
+          "clause": "deadline",
+          "step": "account.expire(1) -> referee refunds the client",
+          "ok": true,
+          "hash": "1757992c22e11109d5680ada5f0a4f5585a2350ae9b1f8b5139ca05e1e5b7ac9",
+          "link": "https://stellar.expert/explorer/testnet/tx/1757992c22e11109d5680ada5f0a4f5585a2350ae9b1f8b5139ca05e1e5b7ac9",
+          "expect": [
+            {
+              "account": "GALYIKLNID7EQFV2KGYRJUDYSISDZYO4SACONWFB4SFEV2TMX5K7P6KB",
+              "delta": "997000"
+            }
+          ],
+          "observed": {
+            "client": "997000"
+          }
+        }
+      ],
+      "final": {
+        "escrowBalance": "0",
+        "milestones": [
+          {
+            "i": 0,
+            "released": true,
+            "resolved": false
+          },
+          {
+            "i": 1,
+            "released": false,
+            "resolved": true
+          },
+          {
+            "i": 2,
+            "released": true,
+            "resolved": false
+          }
+        ]
+      }
     }
   ]
 }

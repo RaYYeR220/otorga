@@ -48,6 +48,13 @@ Every public claim about Otorga, with its status and the evidence for it.
 | The keeper releases a stalled deal and extends the TTL of the entries a payout needs | VERIFIED-LIVE | `deployments/testnet-runs.json` → `keeper`; [PROOF.md](PROOF.md) |
 | Anyone can run the keeper | REPRODUCIBLE | `npx otorga-keeper --network testnet --once --dry-run` |
 
+## Wallets
+
+| claim | status | evidence |
+|---|---|---|
+| A real Google sign-in through Cavos creates a gasless Stellar testnet wallet for the Studio: Cavos sponsors the account and its USDC trustline, so the user holds no XLM | VERIFIED-LIVE | [`e6c3e900…`](https://stellar.expert/explorer/testnet/tx/e6c3e900f149c18c1469560576edc8be570ca2c7805a7b7cdbef0aaae5d09d4e) (account), [`ba51a07e…`](https://stellar.expert/explorer/testnet/tx/ba51a07ef2d44be918914ced378757670e255953bf9cbd56359fc157179bdfc5) (USDC trustline), [`8c6af6b1…`](https://stellar.expert/explorer/testnet/tx/8c6af6b1abc2ab3aa5bf00e64cfc0c263ac6866b9d23991ee7a6ba8b540c0c8f) (Studio faucet, 5 USDC) |
+| A 0-XLM wallet signs Otorga deal calls while the site's relay pays the fee | VERIFIED-LIVE | testnet runs with keys set up like Cavos accounts (see `apps/web/README.md`) |
+
 ## Upstream
 
 | claim | status | evidence |
@@ -70,7 +77,7 @@ Every public claim about Otorga, with its status and the evidence for it.
 - **No mainnet users.** Mainnet is <!-- n:mainnet.status -->deployed: factory [`CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ`](https://stellar.expert/explorer/public/contract/CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ), [v0.2.0](https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0)<!-- /n -->. The one mainnet deal is between the project's own keys. Nobody outside this project has used Otorga with real funds.
 - **No scheduled keeper on mainnet** and no "run it on mainnet" button on the site. Anyone can run the keeper against mainnet with their own key.
 - **No stellar.expert "verified" badge claimed** unless it shows: <!-- n:sep55 -->not shown as verified yet: the v0.2.0 wasms carry `source_repo` and GitHub build attestations, and stellar.expert accepted the release's validation requests, but on 2026-12-19 its mainnet contract pages did not yet show the contracts as verified. ([factory on stellar.expert](https://stellar.expert/explorer/public/contract/CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ))<!-- /n -->
-- **Cavos sign-in is not verified with a real account yet.** The Studio's Cavos login and its gasless relay are built, but have not been run end to end with a real Cavos user.
+- **A deal signed by a real Cavos wallet is not claimed yet.** A real Cavos sign-in, its sponsored account and the faucet ran on testnet (see Wallets); creating and funding a deal from a Cavos wallet has only run with keys set up the same way.
 - **No Trustless Work V2 support.** V2 escrows (multi-approver, admin role) are not handled.
 - **No claim that every stalled escrow was abandoned.** Some are donation pots that may still be open (<!-- n:census.kindfi -->7<!-- /n --> Kindfi pots); see the census limitations.
 - **No claim about what any stalled escrow's parties intended.** The census reads state only.

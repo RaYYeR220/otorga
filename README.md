@@ -105,11 +105,11 @@ flowchart LR
   end
 
   web[Web app: /try · /deal · /proof] -- "SDK" --> account
-  studio[Studio: Cavos login, gasless] -.-> account
+  studio[Studio: Cavos login, gasless] --> account
 ```
 
 - **Mainnet:** <!-- n:mainnet.status -->deployed: factory [`CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ`](https://stellar.expert/explorer/public/contract/CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ), [v0.2.0](https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0)<!-- /n -->.
-- **Studio:** sign-in with a Cavos account is built, but not yet verified with a real account.
+- **Studio:** a real Google sign-in through Cavos created a testnet wallet with no XLM of its own: Cavos sponsored the account and its USDC trustline ([`e6c3e900…`](https://stellar.expert/explorer/testnet/tx/e6c3e900f149c18c1469560576edc8be570ca2c7805a7b7cdbef0aaae5d09d4e), [`ba51a07e…`](https://stellar.expert/explorer/testnet/tx/ba51a07ef2d44be918914ced378757670e255953bf9cbd56359fc157179bdfc5)), and the Studio faucet funded it ([`8c6af6b1…`](https://stellar.expert/explorer/testnet/tx/8c6af6b1abc2ab3aa5bf00e64cfc0c263ac6866b9d23991ee7a6ba8b540c0c8f)). Creating and funding a deal from that wallet goes through the same relay; it has run end to end with keys set up like Cavos accounts.
 
 ## SDK
 

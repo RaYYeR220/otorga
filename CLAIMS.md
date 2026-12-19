@@ -31,15 +31,29 @@ Every public claim about Otorga, with its status and the evidence for it.
 | The escrows are deployed from Trustless Work's own installed wasm | VERIFIED-LIVE | `pnpm verify`: "factory deploys Trustless Work's wasm" |
 | <!-- n:tests.total -->101<!-- /n --> test cases, with real auth in the decisive tests | REPRODUCIBLE | `cd contracts && stellar contract build && cargo test`; `pnpm -r test` |
 
+## Mainnet
+
+| claim | status | evidence |
+|---|---|---|
+| Otorga is deployed on Stellar mainnet from the attested release | VERIFIED-LIVE | factory <!-- n:mainnet.factory -->[`CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ`](https://stellar.expert/explorer/public/contract/CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ)<!-- /n -->, <!-- n:mainnet.release -->[v0.2.0](https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0)<!-- /n -->; `pnpm verify` compares the on-chain wasm hashes with the release's `SHA256SUMS` |
+| On mainnet, with real USDC, one deal ran all three clauses: a release after silence through Trustless Work directly, a deadline refund, and a CLP local-value payment at the Reflector rate; an early attempt was refused on-chain | VERIFIED-LIVE | [PROOF.md](PROOF.md#mainnet); <!-- n:mainnet.tx.release -->[`83e28f79…`](https://stellar.expert/explorer/public/tx/83e28f797f7dc5b09cb33354c5c1dd5029d8227008e631cb0eb6790a12ada25c)<!-- /n -->, <!-- n:mainnet.tx.expire -->[`7a30f820…`](https://stellar.expert/explorer/public/tx/7a30f820e6cf7dbe9167a50a6414ef88df09ea4b480530b052d748dae9e87dd1)<!-- /n -->, <!-- n:mainnet.tx.local -->[`2c04ee90…`](https://stellar.expert/explorer/public/tx/2c04ee90fa9d3c04bac111b5a69328cd9e779492a4a321a76ee4add7c604ed14)<!-- /n -->, <!-- n:mainnet.tx.early -->[`b8e07734…`](https://stellar.expert/explorer/public/tx/b8e07734dcb764fa5db59e50d21ecdfec284115db677ba30d2a8d8ed917b6589)<!-- /n -->; `pnpm verify` |
+
 ## Build, deployment, keeper
 
 | claim | status | evidence |
 |---|---|---|
 | The deployed contracts are the attested SEP-55 release build | VERIFIED-LIVE | `pnpm verify` compares on-chain wasm hashes with the release's `SHA256SUMS`; `gh attestation verify <wasm> -R RaYYeR220/otorga` |
 | The testnet factory runs <!-- n:testnet.release -->[v0.2.0](https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0)<!-- /n --> | VERIFIED-LIVE | [PROOF.md](PROOF.md), `pnpm verify` |
-| <!-- n:testnet.tx -->78<!-- /n --> recorded testnet transactions happened as recorded, including every USDC balance change | VERIFIED-LIVE | `pnpm verify` (Horizon `account_credited` effects, to the stroop) |
+| <!-- n:testnet.tx -->88<!-- /n --> recorded testnet transactions happened as recorded, including every USDC balance change | VERIFIED-LIVE | `pnpm verify` (Horizon `account_credited` effects, to the stroop) |
 | The keeper releases a stalled deal and extends the TTL of the entries a payout needs | VERIFIED-LIVE | `deployments/testnet-runs.json` → `keeper`; [PROOF.md](PROOF.md) |
 | Anyone can run the keeper | REPRODUCIBLE | `npx otorga-keeper --network testnet --once --dry-run` |
+
+## Upstream
+
+| claim | status | evidence |
+|---|---|---|
+| The deadline pattern and the custom-account pitfall were shared with Trustless Work | VERIFIED-LIVE | [comment on #132](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/132#issuecomment-7866549198) |
+| The census finding on archived balances was reported to Trustless Work | VERIFIED-LIVE | [issue #143](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/143) |
 
 ## The census
 
@@ -53,7 +67,9 @@ Every public claim about Otorga, with its status and the evidence for it.
 ## NOT-CLAIMED
 
 - **No audit.** The contracts have had one independent review (Dec 18), and its findings are fixed or documented in [SECURITY.md](SECURITY.md#independent-review-dec-18). That review is not an audit.
-- **No mainnet users.** <!-- n:mainnet.status -->not deployed yet: the scripts are ready (`scripts/deploy-mainnet.mjs`, `scripts/mainnet-runs.mjs`); mainnet rows appear here and in `pnpm verify` once they run<!-- /n -->. Nobody outside this project has used Otorga with real funds.
+- **No mainnet users.** Mainnet is <!-- n:mainnet.status -->deployed: factory [`CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ`](https://stellar.expert/explorer/public/contract/CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ), [v0.2.0](https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0)<!-- /n -->. The one mainnet deal is between the project's own keys. Nobody outside this project has used Otorga with real funds.
+- **No scheduled keeper on mainnet** and no "run it on mainnet" button on the site. Anyone can run the keeper against mainnet with their own key.
+- **No stellar.expert "verified" badge claimed** unless it shows: <!-- n:sep55 -->not shown as verified yet: the v0.2.0 wasms carry `source_repo` and GitHub build attestations, and stellar.expert accepted the release's validation requests, but on 2026-12-19 its mainnet contract pages did not yet show the contracts as verified. ([factory on stellar.expert](https://stellar.expert/explorer/public/contract/CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ))<!-- /n -->
 - **Cavos sign-in is not verified with a real account yet.** The Studio's Cavos login and its gasless relay are built, but have not been run end to end with a real Cavos user.
 - **No Trustless Work V2 support.** V2 escrows (multi-approver, admin role) are not handled.
 - **No claim that every stalled escrow was abandoned.** Some are donation pots that may still be open (<!-- n:census.kindfi -->7<!-- /n --> Kindfi pots); see the census limitations.

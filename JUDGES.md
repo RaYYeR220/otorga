@@ -44,10 +44,12 @@ The check is read-only, needs no keys and takes about 5 seconds. It confirms fou
 
 - the factory runs the [SEP-55 release](https://github.com/RaYYeR220/otorga/releases) wasm and deploys the release's account and referee;
 - every recorded deal runs the account wasm of its deployment;
-- all <!-- n:testnet.tx -->78<!-- /n --> recorded testnet transactions succeeded, or failed where a refusal was recorded;
+- all <!-- n:testnet.tx -->88<!-- /n --> recorded testnet transactions succeeded, or failed where a refusal was recorded;
 - every recorded USDC balance change happened, to the stroop, according to Horizon.
 
 [PROOF.md](PROOF.md) lists every one of those transactions by clause.
+
+The same three clauses also ran once on **mainnet** with real USDC: release after silence <!-- n:mainnet.tx.release -->[`83e28f79…`](https://stellar.expert/explorer/public/tx/83e28f797f7dc5b09cb33354c5c1dd5029d8227008e631cb0eb6790a12ada25c)<!-- /n --> (early attempt refused: <!-- n:mainnet.tx.early -->[`b8e07734…`](https://stellar.expert/explorer/public/tx/b8e07734dcb764fa5db59e50d21ecdfec284115db677ba30d2a8d8ed917b6589)<!-- /n -->), deadline refund <!-- n:mainnet.tx.expire -->[`7a30f820…`](https://stellar.expert/explorer/public/tx/7a30f820e6cf7dbe9167a50a6414ef88df09ea4b480530b052d748dae9e87dd1)<!-- /n -->, Chilean pesos at the Reflector rate <!-- n:mainnet.tx.local -->[`2c04ee90…`](https://stellar.expert/explorer/public/tx/2c04ee90fa9d3c04bac111b5a69328cd9e779492a4a321a76ee4add7c604ed14)<!-- /n -->.
 
 ## 5. Why this matters: the census
 

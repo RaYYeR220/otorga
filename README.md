@@ -43,7 +43,11 @@ The reverse also works. A client in İzmir pays a developer in Bogotá who never
   - every deal runs the account wasm it was created with;
   - every recorded transaction succeeded, or failed where a refusal was recorded;
   - every recorded USDC balance change happened, to the stroop.
-- **Proof:** [PROOF.md](PROOF.md) lists all <!-- n:testnet.tx -->78<!-- /n --> recorded testnet transactions by clause. [JUDGES.md](JUDGES.md) is a five-minute path through the demo.
+- **On mainnet, with real USDC:** one deal ran all three clauses on <!-- n:mainnet.release -->[v0.2.0](https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0)<!-- /n -->:
+  - silence released through Trustless Work directly: <!-- n:mainnet.tx.approve -->[`75037caa…`](https://stellar.expert/explorer/public/tx/75037caadfc3d38f7457f76d9b5fe1391f5ddf347132e42309514c56eefda196)<!-- /n -->, <!-- n:mainnet.tx.release -->[`83e28f79…`](https://stellar.expert/explorer/public/tx/83e28f797f7dc5b09cb33354c5c1dd5029d8227008e631cb0eb6790a12ada25c)<!-- /n -->, after an early attempt was refused on-chain: <!-- n:mainnet.tx.early -->[`b8e07734…`](https://stellar.expert/explorer/public/tx/b8e07734dcb764fa5db59e50d21ecdfec284115db677ba30d2a8d8ed917b6589)<!-- /n -->;
+  - a missed deadline refunded: <!-- n:mainnet.tx.expire -->[`7a30f820…`](https://stellar.expert/explorer/public/tx/7a30f820e6cf7dbe9167a50a6414ef88df09ea4b480530b052d748dae9e87dd1)<!-- /n -->;
+  - a milestone priced at <!-- n:mainnet.local -->80 CLP<!-- /n --> paid at the live Reflector rate: <!-- n:mainnet.tx.local -->[`2c04ee90…`](https://stellar.expert/explorer/public/tx/2c04ee90fa9d3c04bac111b5a69328cd9e779492a4a321a76ee4add7c604ed14)<!-- /n -->.
+- **Proof:** [PROOF.md](PROOF.md) lists every recorded transaction by clause: <!-- n:testnet.tx -->88<!-- /n --> on testnet and <!-- n:mainnet.tx -->14<!-- /n --> on mainnet. [JUDGES.md](JUDGES.md) is a five-minute path through the demo.
 
 ## The clauses
 
@@ -78,7 +82,7 @@ People act through the account. The client calls `approve(i)` to release now. Th
 
 ## Architecture
 
-Solid arrows run today on testnet. Dotted arrows are not live yet.
+Solid arrows run today, on testnet and mainnet. The dotted arrow is built but not yet verified with a real account.
 
 ```mermaid
 flowchart LR
@@ -102,10 +106,9 @@ flowchart LR
 
   web[Web app: /try · /deal · /proof] -- "SDK" --> account
   studio[Studio: Cavos login, gasless] -.-> account
-  factory -.-> mainnet[(Mainnet deployment)]
 ```
 
-- **Mainnet:** <!-- n:mainnet.status -->not deployed yet: the scripts are ready (`scripts/deploy-mainnet.mjs`, `scripts/mainnet-runs.mjs`); mainnet rows appear here and in `pnpm verify` once they run<!-- /n -->.
+- **Mainnet:** <!-- n:mainnet.status -->deployed: factory [`CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ`](https://stellar.expert/explorer/public/contract/CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ), [v0.2.0](https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0)<!-- /n -->.
 - **Studio:** sign-in with a Cavos account is built, but not yet verified with a real account.
 
 ## SDK
@@ -177,13 +180,20 @@ node scripts/deploy.mjs testnet --release v0.1.0 --identity <stellar-cli identit
 ## Honest limits
 
 - **Not audited.** It has had one independent review (Dec 18). Every finding is fixed in v0.2.0 or documented; see [SECURITY.md](SECURITY.md#independent-review-dec-18).
-- **Testnet only today.** The mainnet deploy and live-run scripts are ready, and mainnet rows appear in [PROOF.md](PROOF.md) and `pnpm verify` when they run.
+- **Mainnet proof, not mainnet users.** On mainnet, one deal ran the three clauses between the project's own keys with <!-- n:mainnet.usdc -->0.32<!-- /n --> USDC. Nobody outside the project has used it with real funds.
+- **The demo and the scheduled keeper are testnet only.** `/try` runs on testnet, and there is no "run it on mainnet" button. The repository's keeper cron covers testnet; on mainnet anyone can run `npx otorga-keeper --network mainnet --once` with their own key.
 - **The arbiter is one named address**, a person or a contract. There are no panels or juries, and there is no fallback if the arbiter disappears.
 - **On Stellar mainnet, the escrow's token must be one that Trustless Work's fee account trusts.** Otorga deals use USDC, which it does.
 - **Local value follows Reflector's 5-minute feed** and refuses prices older than <!-- n:const.maxPriceAgeMin -->15<!-- /n --> minutes. A milestone can wait for a fresh round; it never pays at a stale rate.
 - **Trustless Work V1 only.** V2 escrows (multi-approver) are not supported yet.
 - **The repository's keeper is a GitHub Actions cron.** Every clause is permissionless, so anyone can run their own keeper.
+- **SEP-55 on stellar.expert:** <!-- n:sep55 -->not shown as verified yet: the v0.2.0 wasms carry `source_repo` and GitHub build attestations, and stellar.expert accepted the release's validation requests, but on 2026-12-19 its mainnet contract pages did not yet show the contracts as verified. ([factory on stellar.expert](https://stellar.expert/explorer/public/contract/CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ))<!-- /n -->
 - **The census counts what the chain shows.** <!-- n:census.kindfi -->7<!-- /n --> of the <!-- n:census.count -->22<!-- /n --> stalled escrows are Kindfi donation pots that may still be fundraising. In <!-- n:census.sameRoles -->10<!-- /n -->, one address is both approver and service provider. See [census/README.md](census/README.md).
+
+## Upstream
+
+- [Trustless Work #132](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/132#issuecomment-7866549198): a working pattern for deadlines and review windows on today's escrows, and the custom-account pitfall it avoids (authorization trees with sub-invocations that never run).
+- [Trustless Work #143](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/143): "Stalled escrows on mainnet: 21 of 22 have their balance entry archived", from the census.
 
 ## License
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T20:51:39.768Z",
+  "generatedAt": "2026-12-19T12:12:22.201Z",
   "census": {
     "snapshot": {
       "ledger": 66049966,
@@ -38,16 +38,26 @@
         "e2e": 3,
         "sdk": 3,
         "keeper": 4,
-        "rehearsal": 2
+        "rehearsal": 3
       },
-      "transactions": 78,
-      "nativeReleases": 9,
-      "deadlineRefunds": 5,
-      "localSettlements": 5,
-      "refusalsRecorded": 8,
+      "transactions": 88,
+      "nativeReleases": 10,
+      "deadlineRefunds": 6,
+      "localSettlements": 6,
+      "refusalsRecorded": 9,
       "sweeps": 1
     },
-    "mainnet": null
+    "mainnet": {
+      "runs": {
+        "live": 1
+      },
+      "transactions": 14,
+      "nativeReleases": 1,
+      "deadlineRefunds": 1,
+      "localSettlements": 1,
+      "refusalsRecorded": 1,
+      "sweeps": 0
+    }
   },
   "tests": {
     "counted": "test cases in source: #[test] in contracts, it() in packages (live tests included)",

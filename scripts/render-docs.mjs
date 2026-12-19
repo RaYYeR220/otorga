@@ -127,7 +127,8 @@ for (const [network, { dep, runs }] of Object.entries(nets)) {
     v[`${network}.runs`] = fmt(Object.values(live.runs).reduce((a, b) => a + b, 0));
   }
   // the most recent on-chain refusal inside the review window, and the release that followed
-  const e2e = (runs.e2e ?? []).filter((r) => r.factory === dep.factory).at(-1) ?? (runs.e2e ?? []).at(-1);
+  const list = network === "mainnet" ? runs.live ?? [] : runs.e2e ?? [];
+  const e2e = list.filter((r) => r.factory === dep.factory).at(-1) ?? list.at(-1);
   if (e2e) {
     const find = (re) => e2e.steps.find((s) => re.test(s.step) && s.hash);
     const pick = (key, re) => {
@@ -135,13 +136,32 @@ for (const [network, { dep, runs }] of Object.entries(nets)) {
       if (s) v[`${network}.tx.${key}`] = `[\`${short(s.hash)}\`](${tx(network, s.hash)})`;
     };
     pick("early", /inside the review window/);
-    pick("approve", /approve_milestone\(0\) with Proof::Rule/);
-    pick("release", /release_milestone_funds\(0\) with Proof::Rule/);
+    pick("approve", /approve_milestone\(0\),? (with )?Proof::Rule/);
+    pick("release", /release_milestone_funds\(0\),? (with )?Proof::Rule/);
     pick("local", /fire\(2\)/);
     pick("dispute", /dispute_milestone\(1\)/);
     pick("expire", /expire\(1\) -> referee/);
     v[`${network}.deal.e2e`] = contractLink(network, e2e.deal.account);
   }
+}
+// SEP-55 badge on stellar.expert, as last checked by hand (docs/links.json → sep55)
+{
+  const sp = links.sep55;
+  const factory = nets.mainnet?.dep.factory;
+  const page = factory ? ` ([factory on stellar.expert](https://stellar.expert/explorer/public/contract/${factory}))` : "";
+  v.sep55 = !sp
+    ? "not checked yet."
+    : sp.verified
+      ? `stellar.expert shows the mainnet contracts as verified (checked ${sp.checked})${page}.`
+      : `not shown as verified yet: ${sp.note}${page}`;
+}
+// the mainnet deposit, from the live run's funding step
+{
+  const live = nets.mainnet?.runs.live?.at(-1);
+  const m = live?.steps.map((x) => x.step.match(/fund_escrow ([\d.]+) USDC/)).find(Boolean);
+  if (m) v["mainnet.usdc"] = m[1];
+  const l = live?.steps.map((x) => x.step.match(/fire\(\d\): ([\d.]+ [A-Z]{3})/)).find(Boolean);
+  if (l) v["mainnet.local"] = l[1];
 }
 v["mainnet.status"] = nets.mainnet
   ? `deployed: factory ${v["mainnet.factory"]}, ${v["mainnet.release"]}`
@@ -182,7 +202,7 @@ function proofTables(network) {
       for (const s of run.steps ?? []) {
         if (!s.hash) continue;
         const deal = typeof s.deal === "string" ? s.deal : null; // A/B/C in multi-deal runs
-        rows[clauseOf(kind, s.step, deal)].push(`| ${label} | ${deal ? `[${deal}] ` : ""}${s.step.replace(/\|/g, "\\|")} | [\`${short(s.hash)}\`](${tx(network, s.hash)}) |`);
+        rows[s.clause ?? clauseOf(kind, s.step, deal)].push(`| ${label} | ${deal ? `[${deal}] ` : ""}${s.step.replace(/\|/g, "\\|")} | [\`${short(s.hash)}\`](${tx(network, s.hash)}) |`);
       }
       for (const l of run.lines ?? []) {
         const hs = l.hashes ?? [];
@@ -241,6 +261,9 @@ v["block.proof.mainnet"] = nets.mainnet && Object.keys(nets.mainnet.runs).length
 v["block.contracts.testnet"] = tn ? contractsTable("testnet") : "";
 v["block.contracts.mainnet"] = nets.mainnet ? contractsTable("mainnet") : `_${v["mainnet.status"]}_`;
 v["block.release"] = releaseTable();
+v["block.deploy.mainnet"] = nets.mainnet?.dep.transactions
+  ? ["| deployment step | transaction |", "|---|---|", ...Object.entries(nets.mainnet.dep.transactions).map(([k, h]) => `| ${k} | [\`${short(h)}\`](${tx("mainnet", h)}) |`)].join("\n")
+  : "";
 
 // ---- render -----------------------------------------------------------------------------------
 const check = process.argv.includes("--check");

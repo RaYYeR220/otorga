@@ -1,4 +1,9 @@
 {
   "site": "https://otorga.vercel.app",
-  "video": "https://youtu.be/UUs_JPsThGY"
+  "video": "https://youtu.be/UUs_JPsThGY",
+  "sep55": {
+    "verified": false,
+    "checked": "2026-12-19",
+    "note": "the v0.2.0 wasms carry `source_repo` and GitHub build attestations, and stellar.expert accepted the release's validation requests, but on 2026-12-19 its mainnet contract pages did not yet show the contracts as verified."
+  }
 }

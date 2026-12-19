@@ -1,0 +1,178 @@
+{
+  "live": [
+    {
+      "ranAt": "2026-12-19T12:08:42.954Z",
+      "factory": "CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ",
+      "release": "v0.2.0",
+      "parties": {
+        "client": "GCUNTMBHEIMAOZRKETJLXJKN3JBI5BUK7I6J6KHUEZ32BUL5JJPK2M64",
+        "provider": "GBE476QEJCVHLGD57IWI3ELJWRWIUIUFPLLJOPLEAEXJNHXW2W55BZUZ",
+        "arbiter": "GD5PNMPH46W5PY6U3UJUAQBNOUWWCEOJP2E3EP5FERPNF2NAZXBGJXNH",
+        "keeper": "GCUNTMBHEIMAOZRKETJLXJKN3JBI5BUK7I6J6KHUEZ32BUL5JJPK2M64"
+      },
+      "deal": {
+        "account": "CANPRIEEXKI2MZPII6Q75ILC6ZSSQGR5STSAX673N2TWIH527HNMAKZJ",
+        "referee": "CDQFYSIJ6CMFOX24OAVFHPJNODUTU23B7NZDZAZPZ77HELY3M6PNFTV2",
+        "escrow": "CBSXOUKZDAUADC5DTYTK354ZA7MVCFHKIVYOKS5UHGRJZJ7EACH2XGF2"
+      },
+      "steps": [
+        {
+          "clause": "setup",
+          "step": "create the provider account (2 XLM: reserve, USDC trustline, its own fees)",
+          "ok": true,
+          "hash": "349b01a3394123a27108c8b14ae2a3b777c554bdae7b19a4c5e86be5324774c4",
+          "link": "https://stellar.expert/explorer/public/tx/349b01a3394123a27108c8b14ae2a3b777c554bdae7b19a4c5e86be5324774c4"
+        },
+        {
+          "clause": "setup",
+          "step": "USDC trustline (client)",
+          "ok": true,
+          "hash": "61465b688d4edc0a178d9e6afbe74f276a61ebb57c9301e97fc1c1d066f3bc0c",
+          "link": "https://stellar.expert/explorer/public/tx/61465b688d4edc0a178d9e6afbe74f276a61ebb57c9301e97fc1c1d066f3bc0c"
+        },
+        {
+          "clause": "setup",
+          "step": "USDC trustline (provider)",
+          "ok": true,
+          "hash": "ee2c9dfb0a2574fe6da6b39fe716277b6467e0744a5cbfc4d1f35443b634e573",
+          "link": "https://stellar.expert/explorer/public/tx/ee2c9dfb0a2574fe6da6b39fe716277b6467e0744a5cbfc4d1f35443b634e573"
+        },
+        {
+          "clause": "setup",
+          "step": "swap 2.7775 XLM -> 0.3339 USDC on the Stellar DEX (path payment strict send)",
+          "ok": true,
+          "hash": "7ba55bda5724f74a84096d3db780668e135bf34cf9be1e79d30be68f62bd1b84",
+          "link": "https://stellar.expert/explorer/public/tx/7ba55bda5724f74a84096d3db780668e135bf34cf9be1e79d30be68f62bd1b84"
+        },
+        {
+          "clause": "setup",
+          "step": "factory.create_deal: Trustless Work escrow + account + referee, 3 milestones",
+          "ok": true,
+          "hash": "c68077c912100a0e5c70175c1a2db9fdfa07caefee3d2305e5f2195290e4ea96",
+          "link": "https://stellar.expert/explorer/public/tx/c68077c912100a0e5c70175c1a2db9fdfa07caefee3d2305e5f2195290e4ea96",
+          "deal": {
+            "account": "CANPRIEEXKI2MZPII6Q75ILC6ZSSQGR5STSAX673N2TWIH527HNMAKZJ",
+            "referee": "CDQFYSIJ6CMFOX24OAVFHPJNODUTU23B7NZDZAZPZ77HELY3M6PNFTV2",
+            "escrow": "CBSXOUKZDAUADC5DTYTK354ZA7MVCFHKIVYOKS5UHGRJZJ7EACH2XGF2"
+          }
+        },
+        {
+          "clause": "setup",
+          "step": "trustless-work.fund_escrow 0.32 USDC (client)",
+          "ok": true,
+          "hash": "80089ee4cb51f981b688ebcfa37d5193fb51326f0c87804767b12f14165d1c94",
+          "link": "https://stellar.expert/explorer/public/tx/80089ee4cb51f981b688ebcfa37d5193fb51326f0c87804767b12f14165d1c94"
+        },
+        {
+          "clause": "setup",
+          "step": "account.submit(0) (provider)",
+          "ok": true,
+          "hash": "70ca395d32c0b53601124f809b2c9433cbc0345d5a5adcd95cca1fdcf009d0eb",
+          "link": "https://stellar.expert/explorer/public/tx/70ca395d32c0b53601124f809b2c9433cbc0345d5a5adcd95cca1fdcf009d0eb"
+        },
+        {
+          "clause": "setup",
+          "step": "account.submit(2) (provider)",
+          "ok": true,
+          "hash": "941610c0653eb0e4d2d339425d98dd9c6ab6e875278a64960da909ab4dd44889",
+          "link": "https://stellar.expert/explorer/public/tx/941610c0653eb0e4d2d339425d98dd9c6ab6e875278a64960da909ab4dd44889"
+        },
+        {
+          "clause": "refusal",
+          "step": "keeper -> TW approve_milestone(0) inside the review window (refused)",
+          "ok": false,
+          "hash": "b8e07734dcb764fa5db59e50d21ecdfec284115db677ba30d2a8d8ed917b6589",
+          "link": "https://stellar.expert/explorer/public/tx/b8e07734dcb764fa5db59e50d21ecdfec284115db677ba30d2a8d8ed917b6589",
+          "error": "account error #105"
+        },
+        {
+          "clause": "silence",
+          "step": "keeper -> TW approve_milestone(0), Proof::Rule",
+          "ok": true,
+          "hash": "75037caadfc3d38f7457f76d9b5fe1391f5ddf347132e42309514c56eefda196",
+          "link": "https://stellar.expert/explorer/public/tx/75037caadfc3d38f7457f76d9b5fe1391f5ddf347132e42309514c56eefda196"
+        },
+        {
+          "clause": "silence",
+          "step": "keeper -> TW release_milestone_funds(0), Proof::Rule",
+          "ok": true,
+          "hash": "83e28f797f7dc5b09cb33354c5c1dd5029d8227008e631cb0eb6790a12ada25c",
+          "link": "https://stellar.expert/explorer/public/tx/83e28f797f7dc5b09cb33354c5c1dd5029d8227008e631cb0eb6790a12ada25c",
+          "expect": [
+            {
+              "account": "GBE476QEJCVHLGD57IWI3ELJWRWIUIUFPLLJOPLEAEXJNHXW2W55BZUZ",
+              "delta": "997000"
+            }
+          ],
+          "observed": {
+            "provider": "997000"
+          }
+        },
+        {
+          "clause": "local",
+          "step": "account.fire(2): 80 CLP at the Reflector rate",
+          "ok": true,
+          "hash": "2c04ee90fa9d3c04bac111b5a69328cd9e779492a4a321a76ee4add7c604ed14",
+          "link": "https://stellar.expert/explorer/public/tx/2c04ee90fa9d3c04bac111b5a69328cd9e779492a4a321a76ee4add7c604ed14",
+          "reflector": {
+            "price": "98708327623",
+            "timestamp": 1797681900
+          },
+          "expect": [
+            {
+              "account": "GBE476QEJCVHLGD57IWI3ELJWRWIUIUFPLLJOPLEAEXJNHXW2W55BZUZ",
+              "delta": "789666"
+            },
+            {
+              "account": "GCUNTMBHEIMAOZRKETJLXJKN3JBI5BUK7I6J6KHUEZ32BUL5JJPK2M64",
+              "delta": "406734"
+            }
+          ]
+        },
+        {
+          "clause": "deadline",
+          "step": "keeper -> TW dispute_milestone(1) after the deadline, Proof::Rule",
+          "ok": true,
+          "hash": "9d3bc1b53158a7fd21f0dc95ad0df4c989d4e9172ce7f990a7cc0f7aa59b5b0d",
+          "link": "https://stellar.expert/explorer/public/tx/9d3bc1b53158a7fd21f0dc95ad0df4c989d4e9172ce7f990a7cc0f7aa59b5b0d"
+        },
+        {
+          "clause": "deadline",
+          "step": "account.expire(1) -> referee refunds the client",
+          "ok": true,
+          "hash": "7a30f820e6cf7dbe9167a50a6414ef88df09ea4b480530b052d748dae9e87dd1",
+          "link": "https://stellar.expert/explorer/public/tx/7a30f820e6cf7dbe9167a50a6414ef88df09ea4b480530b052d748dae9e87dd1",
+          "expect": [
+            {
+              "account": "GCUNTMBHEIMAOZRKETJLXJKN3JBI5BUK7I6J6KHUEZ32BUL5JJPK2M64",
+              "delta": "997000"
+            }
+          ],
+          "observed": {
+            "client": "997000"
+          }
+        }
+      ],
+      "final": {
+        "escrowBalance": "0",
+        "milestones": [
+          {
+            "i": 0,
+            "released": true,
+            "resolved": false
+          },
+          {
+            "i": 1,
+            "released": false,
+            "resolved": true
+          },
+          {
+            "i": 2,
+            "released": true,
+            "resolved": false
+          }
+        ]
+      }
+    }
+  ]
+}

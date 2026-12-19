@@ -19,9 +19,14 @@ describe("networks", () => {
     expect(t.passphrase).toBe(dep.passphrase);
   });
 
-  it("mainnet has no factory yet", () => {
-    expect(networks.mainnet.factory).toBeUndefined();
-    expect(networks.mainnet.lineage).toBe("Mainnet");
+  it("mainnet matches deployments/mainnet.json", () => {
+    const dep = JSON.parse(readFileSync(new URL("../../../deployments/mainnet.json", import.meta.url), "utf8"));
+    const m = networks.mainnet;
+    expect(m.factory).toBe(dep.factory);
+    expect(m.wasm).toEqual(dep.wasm);
+    expect(m.lineage).toBe("Mainnet");
+    expect(m.usdc).toEqual(dep.usdc);
+    expect(m.reflectorFx).toBe(dep.reflectorFx);
   });
 });
 

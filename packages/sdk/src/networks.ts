@@ -41,8 +41,13 @@ export const networks: Record<Network, NetworkConfig> = {
     passphrase: "Public Global Stellar Network ; September 2015",
     rpcUrl: "https://mainnet.sorobanrpc.com",
     explorer: "https://stellar.expert/explorer/public",
-    factory: undefined,
-    wasm: { trustlessWorkEscrow: "2ddb5ef1f8f029ea93313ed7a6886f763eda7287d8a08bacc0a427ab0aa1dc1f" },
+    factory: "CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ",
+    wasm: {
+      account: "73cf1f5d90a4a773cc1e1cb8b20f329a1edadc1e082db4d2616263aa56db29be",
+      referee: "8684b06f8e6937348a37b99a82e449a8c9a92b8ed78994db3888b3b0dc772990",
+      factory: "5b45d074ba32e9f21cd1abfd13883c7848ef16d76441aefb52ae5a8a31569a77",
+      trustlessWorkEscrow: "2ddb5ef1f8f029ea93313ed7a6886f763eda7287d8a08bacc0a427ab0aa1dc1f",
+    },
     lineage: "Mainnet",
     usdc: {
       contract: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",

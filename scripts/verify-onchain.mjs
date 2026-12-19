@@ -121,6 +121,13 @@ for (const network of ["testnet", "mainnet"]) {
     row(network, "factory deploys Trustless Work's wasm", Buffer.from(cfg.tw_wasm).toString("hex").slice(0, 12) + "…", Buffer.from(cfg.tw_wasm).toString("hex") === dep.wasm.trustlessWorkEscrow);
   }
 
+  // the deployment's own transactions (wasm installs, factory deploy), when recorded
+  if (dep.transactions) {
+    const deployTx = Object.entries(dep.transactions);
+    const ok = await pool(deployTx, 4, async ([, h]) => (await horizon(hz, `/transactions/${h}`))?.successful === true);
+    row(network, "deployment transactions succeeded", `${ok.filter(Boolean).length}/${deployTx.length} tx`, ok.every(Boolean));
+  }
+
   const runsFile = `deployments/${network}-runs.json`;
   if (!existsSync(new URL(runsFile, root))) continue;
   const runs = read(runsFile);

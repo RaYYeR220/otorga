@@ -1,0 +1,33 @@
+{
+  "network": "mainnet",
+  "passphrase": "Public Global Stellar Network ; September 2015",
+  "rpc": "https://mainnet.sorobanrpc.com",
+  "horizon": "https://horizon.stellar.org",
+  "explorer": "https://stellar.expert/explorer/public",
+  "deployedAt": "2026-12-19T11:57:09.615Z",
+  "deployer": "GCUNTMBHEIMAOZRKETJLXJKN3JBI5BUK7I6J6KHUEZ32BUL5JJPK2M64",
+  "release": {
+    "tag": "v0.2.0",
+    "url": "https://github.com/RaYYeR220/otorga/releases/tag/v0.2.0"
+  },
+  "factory": "CATS4ZCSDYD7ERJYINGL5IC2RMX2NPC2G4TK5VXYR2XZGJSBTMQS57PJ",
+  "wasm": {
+    "account": "73cf1f5d90a4a773cc1e1cb8b20f329a1edadc1e082db4d2616263aa56db29be",
+    "referee": "8684b06f8e6937348a37b99a82e449a8c9a92b8ed78994db3888b3b0dc772990",
+    "factory": "5b45d074ba32e9f21cd1abfd13883c7848ef16d76441aefb52ae5a8a31569a77",
+    "trustlessWorkEscrow": "2ddb5ef1f8f029ea93313ed7a6886f763eda7287d8a08bacc0a427ab0aa1dc1f"
+  },
+  "lineage": "Mainnet",
+  "usdc": {
+    "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+    "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+  },
+  "reflectorFx": "CBKGPWGKSKZF52CFHMTRR23TBWTPMRDIYZ4O2P5VS65BMHYH4DXMCJZC",
+  "previous": [],
+  "transactions": {
+    "install otorga_account_v0.2.0.wasm": "b628b944e706eea123c813f8ba06dfecb6637f2a3d21cedbcfe9f54214de35c9",
+    "install otorga_referee_v0.2.0.wasm": "1d6a9e3a58548670fd4f968ce02803ff39c3e43a5a293ec9dca2f5d59bf2ef27",
+    "install otorga_factory_v0.2.0.wasm": "386120b237a6e7fc1b623446fdca4cfa6bd4e9ad0403c358cfc0fc203f821760",
+    "deploy the factory": "005462ec42a92856c1c50c4acd60be1bd21bd0e3ee43af17b8fd5093d277e741"
+  }
+}

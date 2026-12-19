@@ -31,7 +31,7 @@ The reverse also works. A client in İzmir pays a developer in Bogotá who never
 ## Try it
 
 - **Live demo:** <!-- n:link.try -->[`/try`](https://otorga.vercel.app/try)<!-- /n -->. Three scenarios on Stellar testnet, no wallet needed. Every button press is a transaction you can open on Stellar Expert.
-- **Video:** <!-- n:video -->_video link pending_<!-- /n -->
+- **Video:** <!-- n:video -->[watch the demo](https://youtu.be/UUs_JPsThGY)<!-- /n -->
 - **Check every claim against the chain** (read-only, no keys, about 5 s):
 
   ```sh
